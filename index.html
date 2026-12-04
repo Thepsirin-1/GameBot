@@ -45,7 +45,11 @@
   <div id="historyList" class="flex-1 overflow-y-auto px-3 space-y-1.5 pb-4"></div>
 
   <div class="p-3 border-t border-zinc-800 space-y-2 text-xs">
-    <input id="apiKeyInput" type="password" placeholder="ใส่ Gemini API Key (ถ้ามี)" onchange="saveKey(this.value)"
+    <div class="flex items-center justify-between text-[11px] text-zinc-400">
+      <span>สถานะ API:</span>
+      <span id="apiStatus" class="text-[#39FF14] font-medium">● เชื่อมต่อแล้ว</span>
+    </div>
+    <input id="apiKeyInput" type="password" placeholder="Gemini API Key" onchange="saveKey(this.value)"
       class="w-full bg-[#0a0a0f] border border-zinc-700 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
     <div class="text-zinc-500 text-center">GameBot – AI Gaming Assistant</div>
   </div>
@@ -62,7 +66,10 @@
         <p id="modeBadge" class="text-xs text-[#39FF14]">โหมด: ถามตอบทั่วไป</p>
       </div>
     </div>
-    <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
+    <div class="flex items-center gap-2">
+      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-zinc-300 px-2 py-1 rounded">AI: Auto Best</span>
+      <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
+    </div>
   </header>
 
   <!-- Mode Selector Bar -->
@@ -90,20 +97,32 @@
 </main>
 
 <script>
+// ฝัง API Key ที่กำหนดให้พร้อมระบบสำรอง
+const DEFAULT_API_KEY = 'AQ.Ab8RN6JkbfPCTG3eDYO2hV2I3KVvYchQFy07DZ4pkiRkcp6sVA';
+
+// ลำดับรุ่น Gemini AI ที่ดีที่สุด (ระบบจะไล่เรียกจากตัวท็อปสุดที่ Key รองรับโดยอัตโนมัติ)
+const BEST_GEMINI_MODELS = [
+  'gemini-2.5-pro',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-pro',
+  'gemini-1.5-flash'
+];
+
 const MODES = {
   general: {
     label: 'ถามตอบทั่วไป',
-    prompt: 'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบกระชับ ชัดเจน เป็นกันเอง ใช้ศัพท์เกมเมอร์อย่างเหมาะสม',
+    prompt: 'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบกระชับ ชัดเจน เป็นกันเอง ใช้ศัพท์เกมเมอร์อย่างเหมาะสม และจัดรูปแบบ Markdown ให้อ่านง่าย',
     samples: ['เทคนิคไต่แรงก์ Valorant ให้ขึ้นไว', 'สรุปเนื้อเรื่อง Elden Ring แบบเข้าใจง่าย', 'ตั้งค่าเมาส์เล่น FPS ยังไงให้แม่น']
   },
   recommend: {
     label: 'ระบบแนะนำเกม',
-    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญการแนะนำเกม แนะนำเกมเป็นข้อๆ พร้อมบอกแนวเกม จุดเด่น และแพลตฟอร์ม',
+    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญการแนะนำเกม แนะนำเกมเป็นข้อๆ พร้อมบอกแนวเกม จุดเด่น สเปกคร่าวๆ และแพลตฟอร์ม',
     samples: ['แนะนำเกมแนว Open World ภาพสวย เนื้อเรื่องดี', 'เกม Co-op เล่นกับเพื่อนบน PC สเปกไม่แรง', 'เกมแนว Roguelike เล่นเพลินๆ']
   },
   spec: {
     label: 'ระบบแนะนำสเปกคอม',
-    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอมเล่นเกม แนะนำ CPU, GPU, RAM, Storage เป็นตารางเปรียบเทียบ พร้อมงบประมาณโดยประมาณ',
+    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอมเล่นเกม แนะนำ CPU, GPU, RAM, Storage, PSU เป็นตารางเปรียบเทียบ พร้อมงบประมาณและเฟรมเรตที่คาดว่าจะได้',
     samples: ['จัดสเปกคอมงบ 25,000 เน้นเล่นเกม AAA', 'สเปกขั้นต่ำ vs แนะนำ สำหรับเล่น Cyberpunk 2077', 'อัปเกรดการ์ดจอตัวไหนคุ้มสุดในงบ 12,000']
   },
   troubleshoot: {
@@ -118,13 +137,20 @@ let chats = JSON.parse(localStorage.getItem('gamebot_chats') || '[]');
 let activeId = null;
 
 function init() {
-  document.getElementById('apiKeyInput').value = localStorage.getItem('gamebot_apikey') || '';
+  const savedKey = localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY;
+  localStorage.setItem('gamebot_apikey', savedKey);
+  document.getElementById('apiKeyInput').value = savedKey;
   if (!chats.length) newChat();
   else loadChat(chats[0].id);
   setMode('general');
 }
 
-function saveKey(val) { localStorage.setItem('gamebot_apikey', val.trim()); }
+function saveKey(val) {
+  const key = val.trim() || DEFAULT_API_KEY;
+  localStorage.setItem('gamebot_apikey', key);
+  document.getElementById('apiKeyInput').value = key;
+}
+
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
 
 function setMode(mode) {
@@ -148,7 +174,7 @@ function newChat() {
   const chat = {
     id: Date.now().toString(),
     title: 'แชตใหม่ #' + (chats.length + 1),
-    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณ เลือกโหมดด้านบนหรือพิมพ์ถามได้เลย!' }]
+    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** เชื่อมต่อกับ **Gemini AI** พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
   };
   chats.unshift(chat);
   saveChats();
@@ -222,50 +248,66 @@ async function handleSend(e) {
 
   const btn = document.getElementById('sendBtn');
   btn.disabled = true; btn.textContent = '...';
-  chat.messages.push({ role: 'bot', text: '⏳ *กำลังวิเคราะห์ข้อมูลเกมเมอร์...*' });
+  chat.messages.push({ role: 'bot', text: '⏳ *กำลังประมวลผลด้วย Gemini AI...*' });
   renderMessages();
 
-  const reply = await fetchAIResponse(text);
+  const reply = await fetchAIResponse(chat.messages.slice(1, -1));
   chat.messages[chat.messages.length - 1].text = reply;
   saveChats();
   renderMessages();
   btn.disabled = false; btn.textContent = 'ส่ง ➤';
 }
 
-async function fetchAIResponse(prompt) {
-  const apiKey = localStorage.getItem('gamebot_apikey');
+async function fetchAIResponse(historyMessages) {
+  const apiKey = (localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY).trim();
   const sysPrompt = MODES[currentMode].prompt;
+  const statusEl = document.getElementById('apiStatus');
+  const modelTag = document.getElementById('activeModelTag');
 
-  if (apiKey) {
+  // แปลงประวัติการสนทนาให้ AI จำบริบทต่อเนื่องได้
+  const contents = historyMessages.map(m => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: m.text }]
+  }));
+
+  let lastError = '';
+
+  // วนลูปเลือกใช้โมเดลที่ดีที่สุดที่ API Key นี้รองรับ (เริ่มจาก gemini-2.5-pro)
+  for (const model of BEST_GEMINI_MODELS) {
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents: [{ parts: [{ text: prompt }] }]
+          contents: contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
         })
       });
+
       const data = await res.json();
-      if (data.candidates?.[0]?.content?.parts?.[0]?.text) return data.candidates[0].content.parts[0].text;
-      if (data.error) return `⚠️ API Error: ${data.error.message}`;
+
+      if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        statusEl.textContent = `● พร้อมใช้งาน (${model})`;
+        statusEl.className = 'text-[#39FF14] font-medium';
+        modelTag.textContent = `AI: ${model}`;
+        return data.candidates[0].content.parts[0].text;
+      }
+
+      lastError = data.error?.message || `HTTP ${res.status}`;
+      // หาก Key ไม่ถูกต้อง (API_KEY_INVALID) ให้หยุดลองทันที
+      if (lastError.includes('API key not valid') || res.status === 400 && lastError.includes('API_KEY_INVALID')) {
+        break;
+      }
     } catch (err) {
-      return `⚠️ ไม่สามารถเชื่อมต่อ API ได้: ${err.message}`;
+      lastError = err.message;
     }
   }
 
-  // โหมดจำลองอัจฉริยะ (ทำงานได้ทันทีแม้ยังไม่ใส่ API Key)
-  await new Promise(r => setTimeout(r, 600));
-  if (currentMode === 'spec' || /สเปก|งบ|cpu|gpu|การ์ดจอ/i.test(prompt)) {
-    return `### 💻 แนะนำสเปกคอมเล่นเกม (คุ้มค่าปี 2026)\n| ชิ้นส่วน | รุ่นแนะนำ | จุดเด่น |\n|---|---|---|\n| **CPU** | AMD Ryzen 5 7500F / Intel i5-14400F | เล่นเกมลื่น เฟรมเรตนิ่ง |\n| **GPU** | NVIDIA RTX 4060 / RX 7600 XT | รองรับ DLSS 3 / FSR ปรับ High ได้ |\n| **RAM** | 32GB DDR5 (16x2) Bus 5600+ | เปิดเกมพร้อม Discord/Browser สบาย |\n| **SSD** | 1TB NVMe M.2 Gen4 | โหลดฉากไว ลดอาการกระตุก |\n\n> 💡 *ใส่ Gemini API Key ที่แถบซ้ายล่างเพื่อถามเจาะลึกตามงบประมาณจริงได้ทันที*`;
-  }
-  if (currentMode === 'recommend' || /แนะนำเกม|เกมแนว/i.test(prompt)) {
-    return `### 🕹️ เกมแนะนำคัดพิเศษสำหรับคุณ\n1. **Cyberpunk 2077: Phantom Liberty** *(Action RPG / Open World)* – กราฟิกระดับเทพ เนื้อเรื่องเข้มข้น ระบบต่อสู้ลื่นไหล\n2. **Helldivers 2** *(Co-op Shooter)* – เล่นกับเพื่อนสนุกมาก บู๊เดือด ฮา และอัปเดตต่อเนื่อง\n3. **Black Myth: Wukong** *(Action / Soulslike)* – บอสไฟต์อลังการ งานภาพสวยระดับ Next-Gen\n\n> 💡 *ใส่ Gemini API Key ที่แถบซ้ายล่างเพื่อให้ AI แนะนำเกมตามสเปกเครื่องของคุณ*`;
-  }
-  if (currentMode === 'troubleshoot' || /กระตุก|เด้ง|fps|error|จอดำ/i.test(prompt)) {
-    return `### 🛠️ แนวทางแก้ปัญหาเบื้องต้น\n1. **อัปเดตไดรเวอร์การ์ดจอ** (NVIDIA App / AMD Adrenalin) เป็นเวอร์ชันล่าสุด\n2. **Verify ไฟล์เกม** ผ่าน Steam / Epic Games เพื่อซ่อมไฟล์ที่เสียหาย\n3. **ปิด Overlay ซ้อนทับ** เช่น Discord Overlay หรือ GeForce Experience หากเกมเด้ง\n4. **ตรวจสอบอุณหภูมิ CPU/GPU** ไม่ให้เกิน 85°C เพราะจะทำให้ระบบลดความเร็ว (Thermal Throttling)`;
-  }
-  return `รับทราบคำถาม: **"${prompt}"**\n\nขณะนี้ระบบทำงานใน **โหมดสาธิต (Demo Mode)** คุณสามารถทดสอบสลับโหมดด้านบน หรือใส่ **Gemini API Key** ในช่องด้านซ้ายล่างเพื่อให้ **GameBot** ตอบคำถามเชิงลึกได้ทุกเกมแบบเรียลไทม์ครับ!`;
+  statusEl.textContent = '● เชื่อมต่อขัดข้อง';
+  statusEl.className = 'text-red-400 font-medium';
+  return `⚠️ **ไม่สามารถเรียกใช้งาน Gemini API ได้**\n\n**รายละเอียดจากเซิร์ฟเวอร์:** \`${lastError}\`\n\n**คำแนะนำ:** ตรวจสอบว่า API Key ที่กรอกขึ้นต้นด้วย \`AIza...\` จาก Google AI Studio หรือเปิดสิทธิ์ Generative Language API บน Google Cloud แล้วหรือยังครับ`;
 }
 
 init();
