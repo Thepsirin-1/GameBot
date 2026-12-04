@@ -47,9 +47,9 @@
   <div class="p-3 border-t border-zinc-800 space-y-2 text-xs">
     <div class="flex items-center justify-between text-[11px] text-zinc-400">
       <span>สถานะ API:</span>
-      <span id="apiStatus" class="text-[#39FF14] font-medium">● กำลังตรวจสอบ...</span>
+      <span id="apiStatus" class="text-[#39FF14] font-medium">● พร้อมเชื่อมต่อ</span>
     </div>
-    <input id="apiKeyInput" type="password" placeholder="Gemini API Key" onchange="saveKey(this.value)"
+    <input id="apiKeyInput" type="password" placeholder="Gemini Auth Key (AQ...)" onchange="saveKey(this.value)"
       class="w-full bg-[#0a0a0f] border border-zinc-700 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
     <div class="text-zinc-500 text-center">GameBot – AI Gaming Assistant</div>
   </div>
@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Detecting...</span>
+      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Gemini Pro/Flash</span>
       <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
     </div>
   </header>
@@ -97,7 +97,16 @@
 </main>
 
 <script>
-const DEFAULT_API_KEY = 'AQ.Ab8RN6JkbfPCTG3eDYO2hV2I3KVvYchQFy07DZ4pkiRkcp6sVA';
+// Auth Key ตัวใหม่ที่ผูกกับ Service Account MhootooN เรียบร้อยแล้ว
+const DEFAULT_API_KEY = 'AQ.Ab8RN6IkJxTgOWI5j0sYsk71fDVn6qMwBwchNXXyt8cZzuOmMg';
+
+// ลำดับรุ่น Gemini AI ที่ดีที่สุด (เลือกตัวท็อปที่เปิดสิทธิ์ไว้โดยอัตโนมัติ)
+const BEST_MODELS = [
+  'gemini-2.5-pro',
+  'gemini-2.5-flash',
+  'gemini-3-flash-preview',
+  'gemini-2.0-flash'
+];
 
 const MODES = {
   general: {
@@ -125,24 +134,20 @@ const MODES = {
 let currentMode = 'general';
 let chats = JSON.parse(localStorage.getItem('gamebot_chats') || '[]');
 let activeId = null;
-let cachedBestModels = null;
 
 function init() {
-  const savedKey = localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY;
-  localStorage.setItem('gamebot_apikey', savedKey);
-  document.getElementById('apiKeyInput').value = savedKey;
+  // บังคับอัปเดตคีย์ในเครื่องให้เป็นคีย์ตัวใหม่ที่เพิ่งสร้าง
+  localStorage.setItem('gamebot_apikey', DEFAULT_API_KEY);
+  document.getElementById('apiKeyInput').value = DEFAULT_API_KEY;
   if (!chats.length) newChat();
   else loadChat(chats[0].id);
   setMode('general');
-  detectAvailableModels(savedKey);
 }
 
 function saveKey(val) {
   const key = val.trim() || DEFAULT_API_KEY;
   localStorage.setItem('gamebot_apikey', key);
   document.getElementById('apiKeyInput').value = key;
-  cachedBestModels = null;
-  detectAvailableModels(key);
 }
 
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
@@ -168,7 +173,7 @@ function newChat() {
   const chat = {
     id: Date.now().toString(),
     title: 'แชตใหม่ #' + (chats.length + 1),
-    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
+    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** เชื่อมต่อกับ **Gemini AI** พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
   };
   chats.unshift(chat);
   saveChats();
@@ -227,46 +232,6 @@ function copyMsg(idx) {
   navigator.clipboard.writeText(chat.messages[idx].text);
 }
 
-// ส่งคีย์ผ่าน Header x-goog-api-key ตามมาตรฐาน Auth Key รุ่นใหม่ (AQ.xxx)
-async function detectAvailableModels(apiKey) {
-  if (cachedBestModels && cachedBestModels.length) return cachedBestModels;
-  const statusEl = document.getElementById('apiStatus');
-  const modelTag = document.getElementById('activeModelTag');
-
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-      method: 'GET',
-      headers: { 'x-goog-api-key': apiKey }
-    });
-    const data = await res.json();
-
-    if (res.ok && Array.isArray(data.models)) {
-      const valid = data.models
-        .filter(m => m.supportedGenerationMethods?.includes('generateContent') && m.name.includes('gemini'))
-        .map(m => m.name.replace('models/', ''));
-
-      const priority = ['gemini-2.5-pro', 'gemini-3-pro', 'gemini-2.5-flash', 'gemini-3-flash', 'gemini-2.0-flash'];
-      valid.sort((a, b) => {
-        const ia = priority.findIndex(p => a.startsWith(p));
-        const ib = priority.findIndex(p => b.startsWith(p));
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      });
-
-      if (valid.length > 0) {
-        cachedBestModels = valid;
-        statusEl.textContent = `● พร้อมใช้งาน (${valid[0]})`;
-        statusEl.className = 'text-[#39FF14] font-medium';
-        modelTag.textContent = `AI: ${valid[0]}`;
-        return valid;
-      }
-    }
-    // สำรองรายชื่อรุ่นล่าสุดกรณี ListModels ถูกจำกัดสิทธิ์
-    return ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.0-flash'];
-  } catch (err) {
-    return ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-  }
-}
-
 async function handleSend(e) {
   e.preventDefault();
   const input = document.getElementById('userInput');
@@ -298,50 +263,51 @@ async function fetchAIResponse(historyMessages) {
   const statusEl = document.getElementById('apiStatus');
   const modelTag = document.getElementById('activeModelTag');
 
-  const modelsToTry = await detectAvailableModels(apiKey);
-
   const contents = historyMessages.map(m => ({
     role: m.role === 'user' ? 'user' : 'model',
     parts: [{ text: m.text }]
   }));
 
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: sysPrompt }] },
+    contents: contents,
+    generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+  });
+
   let errorsLog = [];
 
-  for (const model of modelsToTry.slice(0, 4)) {
-    try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents: contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-        })
-      });
+  for (const model of BEST_MODELS) {
+    // ทดสอบทั้ง Endpoint หลักของ Gemini API และ Vertex Express Endpoint
+    const endpoints = [
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${apiKey}`
+    ];
 
-      const data = await res.json();
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        const data = await res.json();
 
-      if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-        cachedBestModels = [model];
-        statusEl.textContent = `● ใช้งานอยู่ (${model})`;
-        statusEl.className = 'text-[#39FF14] font-medium';
-        modelTag.textContent = `AI: ${model}`;
-        return data.candidates[0].content.parts[0].text;
+        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+          statusEl.textContent = `● ใช้งานอยู่ (${model})`;
+          statusEl.className = 'text-[#39FF14] font-medium';
+          modelTag.textContent = `AI: ${model}`;
+          return data.candidates[0].content.parts[0].text;
+        }
+        errorsLog.push(`**${model}:** ${data.error?.message || res.status}`);
+      } catch (err) {
+        errorsLog.push(`**${model}:** ${err.message}`);
       }
-
-      errorsLog.push(`**${model}:** ${data.error?.message || res.status}`);
-    } catch (err) {
-      errorsLog.push(`**${model}:** ${err.message}`);
     }
   }
 
   statusEl.textContent = '● เชื่อมต่อขัดข้อง';
   statusEl.className = 'text-red-400 font-medium';
-  return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini**\n\n${errorsLog.join('\n\n')}`;
+  return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini**\n\n${[...new Set(errorsLog)].join('\n\n')}`;
 }
 
 init();
