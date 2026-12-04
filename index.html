@@ -47,7 +47,7 @@
   <div class="p-3 border-t border-zinc-800 space-y-2 text-xs">
     <div class="flex items-center justify-between text-[11px] text-zinc-400">
       <span>สถานะ API:</span>
-      <span id="apiStatus" class="text-[#39FF14] font-medium">● พร้อมตรวจสอบ</span>
+      <span id="apiStatus" class="text-[#39FF14] font-medium">● กำลังตรวจสอบ...</span>
     </div>
     <input id="apiKeyInput" type="password" placeholder="Gemini API Key" onchange="saveKey(this.value)"
       class="w-full bg-[#0a0a0f] border border-zinc-700 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Auto Detect</span>
+      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Detecting...</span>
       <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
     </div>
   </header>
@@ -227,23 +227,24 @@ function copyMsg(idx) {
   navigator.clipboard.writeText(chat.messages[idx].text);
 }
 
-// ดึงรายชื่อโมเดลจริงจาก Google API ที่รองรับ Key นี้โดยตรง
+// ส่งคีย์ผ่าน Header x-goog-api-key ตามมาตรฐาน Auth Key รุ่นใหม่ (AQ.xxx)
 async function detectAvailableModels(apiKey) {
   if (cachedBestModels && cachedBestModels.length) return cachedBestModels;
   const statusEl = document.getElementById('apiStatus');
   const modelTag = document.getElementById('activeModelTag');
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey }
+    });
     const data = await res.json();
 
     if (res.ok && Array.isArray(data.models)) {
-      // คัดเฉพาะโมเดล Gemini ที่รองรับ generateContent และไม่ใช่โมเดลฝัง/ทดลองเฉพาะทาง
       const valid = data.models
         .filter(m => m.supportedGenerationMethods?.includes('generateContent') && m.name.includes('gemini'))
         .map(m => m.name.replace('models/', ''));
 
-      // จัดอันดับให้ตัวที่ดีที่สุด (Pro / 2.5 / Flash) ขึ้นก่อน
       const priority = ['gemini-2.5-pro', 'gemini-3-pro', 'gemini-2.5-flash', 'gemini-3-flash', 'gemini-2.0-flash'];
       valid.sort((a, b) => {
         const ia = priority.findIndex(p => a.startsWith(p));
@@ -259,9 +260,10 @@ async function detectAvailableModels(apiKey) {
         return valid;
       }
     }
-    return { error: data.error?.message || `HTTP ${res.status}` };
+    // สำรองรายชื่อรุ่นล่าสุดกรณี ListModels ถูกจำกัดสิทธิ์
+    return ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.0-flash'];
   } catch (err) {
-    return { error: err.message };
+    return ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   }
 }
 
@@ -296,12 +298,7 @@ async function fetchAIResponse(historyMessages) {
   const statusEl = document.getElementById('apiStatus');
   const modelTag = document.getElementById('activeModelTag');
 
-  const detected = await detectAvailableModels(apiKey);
-  if (detected.error) {
-    statusEl.textContent = '● API ขัดข้อง';
-    statusEl.className = 'text-red-400 font-medium';
-    return `⚠️ **ไม่สามารถเชื่อมต่อรายการโมเดลของ Gemini API ได้**\n\n**สาเหตุจากเซิร์ฟเวอร์:** \`${detected.error}\`\n\n**วิธีแก้ไข:**\n1. ตรวจสอบว่าคีย์นี้เปิดสิทธิ์ **Generative Language API** ใน Google Cloud / Google AI Studio แล้ว\n2. หากเป็นคีย์ประเภท OAuth/Vertex ให้สร้าง API Key ปกติ (ขึ้นต้นด้วย \`AIza...\`) จากหน้า **Google AI Studio** แล้วนำมาวางในช่องด้านซ้ายล่างครับ`;
-  }
+  const modelsToTry = await detectAvailableModels(apiKey);
 
   const contents = historyMessages.map(m => ({
     role: m.role === 'user' ? 'user' : 'model',
@@ -310,12 +307,15 @@ async function fetchAIResponse(historyMessages) {
 
   let errorsLog = [];
 
-  for (const model of detected.slice(0, 4)) {
+  for (const model of modelsToTry.slice(0, 4)) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sysPrompt }] },
           contents: contents,
@@ -326,6 +326,7 @@ async function fetchAIResponse(historyMessages) {
       const data = await res.json();
 
       if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        cachedBestModels = [model];
         statusEl.textContent = `● ใช้งานอยู่ (${model})`;
         statusEl.className = 'text-[#39FF14] font-medium';
         modelTag.textContent = `AI: ${model}`;
@@ -338,7 +339,7 @@ async function fetchAIResponse(historyMessages) {
     }
   }
 
-  statusEl.textContent = '● เรียกใช้งานไม่สำเร็จ';
+  statusEl.textContent = '● เชื่อมต่อขัดข้อง';
   statusEl.className = 'text-red-400 font-medium';
   return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini**\n\n${errorsLog.join('\n\n')}`;
 }
