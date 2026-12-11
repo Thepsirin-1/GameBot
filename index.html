@@ -49,7 +49,7 @@
       <span>สถานะ API:</span>
       <span id="apiStatus" class="text-[#39FF14] font-medium">● พร้อมเชื่อมต่อ</span>
     </div>
-    <input id="apiKeyInput" type="password" placeholder="Gemini Auth Key (AQ...)" onchange="saveKey(this.value)"
+    <input id="apiKeyInput" type="password" placeholder="Gemini / Vertex API Key" onchange="saveKey(this.value)"
       class="w-full bg-[#0a0a0f] border border-zinc-700 rounded px-2.5 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
     <div class="text-zinc-500 text-center">GameBot – AI Gaming Assistant</div>
   </div>
@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Gemini Pro/Flash</span>
+      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: gemini-2.5-flash</span>
       <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
     </div>
   </header>
@@ -97,16 +97,11 @@
 </main>
 
 <script>
-// Auth Key ตัวใหม่ที่ผูกกับ Service Account MhootooN เรียบร้อยแล้ว
-const DEFAULT_API_KEY = 'AQ.Ab8RN6IkJxTgOWI5j0sYsk71fDVn6qMwBwchNXXyt8cZzuOmMg';
+// ฝังคีย์ตัวใหม่ของคุณลงไปเป็นค่าเริ่มต้น
+const DEFAULT_API_KEY = 'AQ.Ab8RN6J2-O9tateVhmDufavXTcN0cha4yn6_cIES4i1MHAXV1Q';
 
-// ลำดับรุ่น Gemini AI ที่ดีที่สุด (เลือกตัวท็อปที่เปิดสิทธิ์ไว้โดยอัตโนมัติ)
-const BEST_MODELS = [
-  'gemini-2.5-pro',
-  'gemini-2.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-2.0-flash'
-];
+// ใช้โมเดลตระกูล Flash ที่เร็วที่สุดเพื่อให้ตอบกลับทันที
+const MODEL_NAME = 'gemini-2.5-flash';
 
 const MODES = {
   general: {
@@ -136,9 +131,10 @@ let chats = JSON.parse(localStorage.getItem('gamebot_chats') || '[]');
 let activeId = null;
 
 function init() {
-  // บังคับอัปเดตคีย์ในเครื่องให้เป็นคีย์ตัวใหม่ที่เพิ่งสร้าง
+  // บันทึกคีย์ตัวใหม่ลงในช่องและ localStorage ให้พร้อมใช้งานทันที
   localStorage.setItem('gamebot_apikey', DEFAULT_API_KEY);
   document.getElementById('apiKeyInput').value = DEFAULT_API_KEY;
+
   if (!chats.length) newChat();
   else loadChat(chats[0].id);
   setMode('general');
@@ -257,6 +253,7 @@ async function handleSend(e) {
   btn.disabled = false; btn.textContent = 'ส่ง ➤';
 }
 
+// ฟังก์ชันเชื่อมต่อ API แบบยิงตรงตามประเภทคีย์ (เร็วและไม่เสียเวลารอวนลูป)
 async function fetchAIResponse(historyMessages) {
   const apiKey = (localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY).trim();
   const sysPrompt = MODES[currentMode].prompt;
@@ -268,46 +265,48 @@ async function fetchAIResponse(historyMessages) {
     parts: [{ text: m.text }]
   }));
 
-  const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: sysPrompt }] },
-    contents: contents,
-    generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-  });
+  // เช็คว่าเป็นคีย์ AQ... (Vertex Express) หรือ AIza... (AI Studio) แล้วยิงตรงไปยัง Endpoint นั้นทันที
+  const endpoint = apiKey.startsWith('AQ.')
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  let errorsLog = [];
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents: contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+      })
+    });
 
-  for (const model of BEST_MODELS) {
-    // ทดสอบทั้ง Endpoint หลักของ Gemini API และ Vertex Express Endpoint
-    const endpoints = [
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${apiKey}`
-    ];
-
-    for (const url of endpoints) {
+    if (!res.ok) {
+      let errMsg = `HTTP Error ${res.status}`;
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload
-        });
-        const data = await res.json();
-
-        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-          statusEl.textContent = `● ใช้งานอยู่ (${model})`;
-          statusEl.className = 'text-[#39FF14] font-medium';
-          modelTag.textContent = `AI: ${model}`;
-          return data.candidates[0].content.parts[0].text;
-        }
-        errorsLog.push(`**${model}:** ${data.error?.message || res.status}`);
-      } catch (err) {
-        errorsLog.push(`**${model}:** ${err.message}`);
-      }
+        const errData = await res.json();
+        errMsg = errData.error?.message || errMsg;
+      } catch (_) {}
+      throw new Error(errMsg);
     }
-  }
 
-  statusEl.textContent = '● เชื่อมต่อขัดข้อง';
-  statusEl.className = 'text-red-400 font-medium';
-  return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini**\n\n${[...new Set(errorsLog)].join('\n\n')}`;
+    const data = await res.json();
+    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (!aiText) {
+      throw new Error('ไม่ได้รับข้อความตอบกลับจากระบบ');
+    }
+
+    statusEl.textContent = `● ใช้งานอยู่ (${MODEL_NAME})`;
+    statusEl.className = 'text-[#39FF14] font-medium';
+    modelTag.textContent = `AI: ${MODEL_NAME}`;
+    return aiText;
+
+  } catch (err) {
+    statusEl.textContent = '● เชื่อมต่อขัดข้อง';
+    statusEl.className = 'text-red-400 font-medium';
+    return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini:** ${err.message}`;
+  }
 }
 
 init();
