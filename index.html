@@ -49,9 +49,9 @@
       <span>สถานะ API:</span>
       <span id="apiStatus" class="text-amber-400 font-medium">● ยังไม่ใส่ API Key</span>
     </div>
-    <!-- ช่องกรอก API Key พร้อมปุ่มไอคอนรูปตา -->
+    <!-- ช่องกรอก Groq API Key พร้อมปุ่มไอคอนรูปตา -->
     <div class="relative flex items-center">
-      <input id="apiKeyInput" type="password" placeholder="วาง API Key ที่นี่ (AQ...)" onchange="saveKey(this.value)"
+      <input id="apiKeyInput" type="password" placeholder="วาง Groq API Key (gsk_...)" onchange="saveKey(this.value)"
         class="w-full bg-[#0a0a0f] border border-zinc-700 rounded pl-2.5 pr-9 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
       <button type="button" onclick="toggleKeyVisibility()" title="แสดง / ซ่อน API Key"
         class="absolute right-2 text-zinc-400 hover:text-[#39FF14] focus:outline-none p-0.5">
@@ -64,7 +64,7 @@
         </svg>
       </button>
     </div>
-    <div class="text-zinc-500 text-center">GameBot – AI Gaming Assistant</div>
+    <div class="text-zinc-500 text-center">GameBot – Powered by Groq AI</div>
   </div>
 </aside>
 
@@ -80,7 +80,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: gemini-2.5-flash</span>
+      <span id="activeModelTag" class="hidden sm:inline-block text-[11px] bg-zinc-900 border border-zinc-700 text-[#39FF14] px-2 py-1 rounded">AI: Groq Fast</span>
       <button onclick="clearCurrentChat()" class="text-xs text-zinc-400 hover:text-red-400 border border-zinc-800 px-2.5 py-1 rounded">ล้างแชตนี้</button>
     </div>
   </header>
@@ -110,29 +110,36 @@
 </main>
 
 <script>
-// ปล่อยว่างไว้เพื่อป้องกัน GitHub สแกนเจอและสั่งบล็อกคีย์ แล้วให้นำคีย์ไปวางในช่องกรอกมุมซ้ายล่างของหน้าเว็บแทน
 const DEFAULT_API_KEY = '';
-const MODEL_NAME = 'gemini-2.5-flash';
+
+// โมเดลฟรีของ Groq ที่เสถียรและรองรับภาษาไทยได้ดีมาก (มีตัวสำรองอัตโนมัติ)
+const GROQ_MODELS = [
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'qwen/qwen3-32b',
+  'openai/gpt-oss-120b',
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant'
+];
 
 const MODES = {
   general: {
     label: 'ถามตอบทั่วไป',
-    prompt: 'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบกระชับ ชัดเจน เป็นกันเอง ใช้ศัพท์เกมเมอร์อย่างเหมาะสม และจัดรูปแบบ Markdown ให้อ่านง่าย',
+    prompt: 'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบเป็นภาษาไทยที่กระชับ ชัดเจน เป็นกันเอง ใช้ศัพท์เกมเมอร์อย่างเหมาะสม และจัดรูปแบบ Markdown ให้อ่านง่าย',
     samples: ['เทคนิคไต่แรงก์ Valorant ให้ขึ้นไว', 'สรุปเนื้อเรื่อง Elden Ring แบบเข้าใจง่าย', 'ตั้งค่าเมาส์เล่น FPS ยังไงให้แม่น']
   },
   recommend: {
     label: 'ระบบแนะนำเกม',
-    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญการแนะนำเกม แนะนำเกมเป็นข้อๆ พร้อมบอกแนวเกม จุดเด่น สเปกคร่าวๆ และแพลตฟอร์ม',
+    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญการแนะนำเกม ตอบเป็นภาษาไทย แนะนำเกมเป็นข้อๆ พร้อมบอกแนวเกม จุดเด่น สเปกคร่าวๆ และแพลตฟอร์ม',
     samples: ['แนะนำเกมแนว Open World ภาพสวย เนื้อเรื่องดี', 'เกม Co-op เล่นกับเพื่อนบน PC สเปกไม่แรง', 'เกมแนว Roguelike เล่นเพลินๆ']
   },
   spec: {
     label: 'ระบบแนะนำสเปกคอม',
-    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอมเล่นเกม แนะนำ CPU, GPU, RAM, Storage, PSU เป็นตารางเปรียบเทียบ พร้อมงบประมาณและเฟรมเรตที่คาดว่าจะได้',
+    prompt: 'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอมเล่นเกม ตอบเป็นภาษาไทย แนะนำ CPU, GPU, RAM, Storage, PSU เป็นตารางเปรียบเทียบ พร้อมงบประมาณและเฟรมเรตที่คาดว่าจะได้',
     samples: ['จัดสเปกคอมงบ 25,000 เน้นเล่นเกม AAA', 'สเปกขั้นต่ำ vs แนะนำ สำหรับเล่น Cyberpunk 2077', 'อัปเกรดการ์ดจอตัวไหนคุ้มสุดในงบ 12,000']
   },
   troubleshoot: {
     label: 'ระบบช่วยแก้ปัญหาเกม',
-    prompt: 'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม วิเคราะห์สาเหตุของอาการแลค เฟรมเรตตก เกมเด้ง หรือ Error และบอกวิธีแก้เป็นขั้นตอนที่ทำตามได้ทันที',
+    prompt: 'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบเป็นภาษาไทย วิเคราะห์สาเหตุของอาการแลค เฟรมเรตตก เกมเด้ง หรือ Error และบอกวิธีแก้เป็นขั้นตอนที่ทำตามได้ทันที',
     samples: ['เล่นเกมแล้ว FPS ตก กระตุกเป็นช่วงๆ แก้ยังไง', 'ขึ้น Error DirectX / VCRUNTIME140.dll หาย', 'เข้าเกมแล้วจอดำ เด้งหลุดออกหน้า Desktop']
   }
 };
@@ -142,7 +149,13 @@ let chats = JSON.parse(localStorage.getItem('gamebot_chats') || '[]');
 let activeId = null;
 
 function init() {
-  const savedKey = localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY;
+  // ล้างคีย์เก่าของ Google (AQ. / AIza) ออกถ้าค้างอยู่
+  const oldKey = localStorage.getItem('gamebot_apikey') || '';
+  if (oldKey.startsWith('AQ.') || oldKey.startsWith('AIza')) {
+    localStorage.removeItem('gamebot_apikey');
+  }
+
+  const savedKey = localStorage.getItem('groq_apikey') || DEFAULT_API_KEY;
   if (savedKey) {
     document.getElementById('apiKeyInput').value = savedKey;
     updateApiStatus(true);
@@ -155,10 +168,10 @@ function init() {
 function saveKey(val) {
   const key = val.trim();
   if (key) {
-    localStorage.setItem('gamebot_apikey', key);
+    localStorage.setItem('groq_apikey', key);
     updateApiStatus(true);
   } else {
-    localStorage.removeItem('gamebot_apikey');
+    localStorage.removeItem('groq_apikey');
     updateApiStatus(false);
   }
 }
@@ -166,7 +179,7 @@ function saveKey(val) {
 function updateApiStatus(hasKey) {
   const statusEl = document.getElementById('apiStatus');
   if (hasKey) {
-    statusEl.textContent = '● พร้อมเชื่อมต่อ';
+    statusEl.textContent = '● พร้อมเชื่อมต่อ (Groq)';
     statusEl.className = 'text-[#39FF14] font-medium';
   } else {
     statusEl.textContent = '● ยังไม่ใส่ API Key';
@@ -212,7 +225,7 @@ function newChat() {
   const chat = {
     id: Date.now().toString(),
     title: 'แชตใหม่ #' + (chats.length + 1),
-    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** เชื่อมต่อกับ **Gemini AI** พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
+    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** ขับเคลื่อนด้วย **Groq AI** ความเร็วสูง พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
   };
   chats.unshift(chat);
   saveChats();
@@ -286,7 +299,7 @@ async function handleSend(e) {
 
   const btn = document.getElementById('sendBtn');
   btn.disabled = true; btn.textContent = '...';
-  chat.messages.push({ role: 'bot', text: '⏳ *กำลังประมวลผลด้วย Gemini AI...*' });
+  chat.messages.push({ role: 'bot', text: '⏳ *กำลังประมวลผล...*' });
   renderMessages();
 
   const reply = await fetchAIResponse(chat.messages.slice(1, -1));
@@ -296,55 +309,62 @@ async function handleSend(e) {
   btn.disabled = false; btn.textContent = 'ส่ง ➤';
 }
 
-// ใช้ Endpoint ของ Gemini API โดยตรง (ไม่วิ่งไป Vertex AI ที่บังคับผูกบัตรเครดิต)
+// เชื่อมต่อ Groq API (มาตรฐาน OpenAI-Compatible)
 async function fetchAIResponse(historyMessages) {
-  const apiKey = (document.getElementById('apiKeyInput').value || localStorage.getItem('gamebot_apikey') || DEFAULT_API_KEY).trim();
+  const apiKey = (document.getElementById('apiKeyInput').value || localStorage.getItem('groq_apikey') || DEFAULT_API_KEY).trim();
   const sysPrompt = MODES[currentMode].prompt;
   const statusEl = document.getElementById('apiStatus');
   const modelTag = document.getElementById('activeModelTag');
 
   if (!apiKey) {
-    return '⚠️ **กรุณาวาง API Key** ในช่องด้านซ้ายล่างก่อนเริ่มสนทนาครับ';
+    return '⚠️ **กรุณาวาง Groq API Key** (ขึ้นต้นด้วย `gsk_...`) ในช่องด้านซ้ายล่างก่อนเริ่มสนทนาครับ\n\nขอคีย์ฟรีได้ที่: [console.groq.com/keys](https://console.groq.com/keys)';
   }
 
-  const contents = historyMessages.map(m => ({
-    role: m.role === 'user' ? 'user' : 'model',
-    parts: [{ text: m.text }]
-  }));
+  const messages = [
+    { role: 'system', content: sysPrompt },
+    ...historyMessages.map(m => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.text
+    }))
+  ];
 
-  // ยิงตรงเข้า Gemini API Free Tier Endpoint เสมอ
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  let lastError = '';
 
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sysPrompt }] },
-        contents: contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-      })
-    });
+  for (const model of GROQ_MODELS) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: messages,
+          temperature: 0.7,
+          max_tokens: 2048
+        })
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (!res.ok) {
-      throw new Error(data.error?.message || `HTTP Error ${res.status}`);
+      if (res.ok && data.choices?.[0]?.message?.content) {
+        const shortName = model.split('/').pop();
+        statusEl.textContent = `● ใช้งานอยู่ (${shortName})`;
+        statusEl.className = 'text-[#39FF14] font-medium';
+        modelTag.textContent = `AI: ${shortName}`;
+        return data.choices[0].message.content;
+      }
+
+      lastError = data.error?.message || `HTTP Error ${res.status}`;
+    } catch (err) {
+      lastError = err.message;
     }
-
-    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!aiText) throw new Error('ไม่ได้รับข้อความตอบกลับจากระบบ');
-
-    statusEl.textContent = `● ใช้งานอยู่ (${MODEL_NAME})`;
-    statusEl.className = 'text-[#39FF14] font-medium';
-    modelTag.textContent = `AI: ${MODEL_NAME}`;
-    return aiText;
-
-  } catch (err) {
-    statusEl.textContent = '● เชื่อมต่อขัดข้อง';
-    statusEl.className = 'text-red-400 font-medium';
-    return `⚠️ **พบปัญหาขณะเรียกใช้โมเดล Gemini:** ${err.message}`;
   }
+
+  statusEl.textContent = '● เชื่อมต่อขัดข้อง';
+  statusEl.className = 'text-red-400 font-medium';
+  return `⚠️ **พบปัญหาขณะเชื่อมต่อ Groq API:** ${lastError}`;
 }
 
 init();
