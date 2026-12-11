@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameBot – AI Gaming Assistant</title>
+<title>GameBot – AI Gaming Assistant (Firebase Sync)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Orbitron:wght@700&display=swap" rel="stylesheet">
@@ -41,15 +41,17 @@
     </button>
   </div>
 
-  <div class="px-4 py-1 text-xs text-zinc-500 uppercase tracking-wider">ประวัติการสนทนา</div>
+  <div class="px-4 py-1 flex items-center justify-between text-xs text-zinc-500 uppercase tracking-wider">
+    <span>ประวัติการสนทนา</span>
+    <span id="dbStatus" class="text-[10px] text-[#39FF14] font-medium">● Firebase Cloud</span>
+  </div>
   <div id="historyList" class="flex-1 overflow-y-auto px-3 space-y-1.5 pb-4"></div>
 
   <div class="p-3 border-t border-zinc-800 space-y-2 text-xs">
     <div class="flex items-center justify-between text-[11px] text-zinc-400">
-      <span>สถานะ API:</span>
+      <span>สถานะ AI:</span>
       <span id="apiStatus" class="text-amber-400 font-medium">● ยังไม่ใส่ API Key</span>
     </div>
-    <!-- ช่องกรอก Groq API Key พร้อมปุ่มไอคอนรูปตา -->
     <div class="relative flex items-center">
       <input id="apiKeyInput" type="password" placeholder="วาง Groq API Key (gsk_...)" onchange="saveKey(this.value)"
         class="w-full bg-[#0a0a0f] border border-zinc-700 rounded pl-2.5 pr-9 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
@@ -64,13 +66,12 @@
         </svg>
       </button>
     </div>
-    <div class="text-zinc-500 text-center">GameBot – Powered by Groq AI</div>
+    <div class="text-zinc-500 text-center">GameBot – Groq AI + Firebase</div>
   </div>
 </aside>
 
 <!-- Main Chat Area -->
 <main class="flex-1 flex flex-col bg-[#0a0a0f] relative">
-  <!-- Header -->
   <header class="h-14 border-b border-zinc-800 bg-[#0e0e16]/90 backdrop-blur flex items-center justify-between px-4">
     <div class="flex items-center gap-3">
       <button onclick="toggleSidebar()" class="md:hidden text-[#39FF14] text-xl">☰</button>
@@ -85,7 +86,6 @@
     </div>
   </header>
 
-  <!-- Mode Selector Bar -->
   <div class="bg-[#0e0e16] border-b border-zinc-800/80 px-4 py-2 flex gap-2 overflow-x-auto">
     <button onclick="setMode('general')" data-mode="general" class="mode-btn px-3 py-1.5 rounded-full text-xs font-medium border border-[#39FF14] bg-[#39FF14]/15 text-[#39FF14] whitespace-nowrap">🎮 ถามตอบเกม</button>
     <button onclick="setMode('recommend')" data-mode="recommend" class="mode-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-300 hover:border-[#39FF14] whitespace-nowrap">🕹️ แนะนำเกม</button>
@@ -93,13 +93,9 @@
     <button onclick="setMode('troubleshoot')" data-mode="troubleshoot" class="mode-btn px-3 py-1.5 rounded-full text-xs font-medium border border-zinc-700 text-zinc-300 hover:border-[#39FF14] whitespace-nowrap">🛠️ แก้ปัญหาเกม</button>
   </div>
 
-  <!-- Messages Box -->
   <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
-
-  <!-- Quick Prompts -->
   <div id="quickPrompts" class="px-4 py-2 flex gap-2 overflow-x-auto"></div>
 
-  <!-- Input Bar -->
   <form onsubmit="handleSend(event)" class="p-3 sm:p-4 border-t border-zinc-800 bg-[#0e0e16]">
     <div class="max-w-4xl mx-auto flex gap-2">
       <input id="userInput" type="text" required placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..."
@@ -109,10 +105,25 @@
   </form>
 </main>
 
-<script>
-const DEFAULT_API_KEY = '';
+<!-- นำเข้า Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// โมเดลฟรีของ Groq ที่เสถียรและรองรับภาษาไทยได้ดีมาก (มีตัวสำรองอัตโนมัติ)
+// ค่า Firebase Configuration ของโปรเจกต์ GameBot (gamebot-27788)
+const firebaseConfig = {
+  apiKey: "AIzaSyBX585x2qd44Iusn3Fr1uFpSbARpy8GI90",
+  authDomain: "gamebot-27788.firebaseapp.com",
+  projectId: "gamebot-27788",
+  storageBucket: "gamebot-27788.firebasestorage.app",
+  messagingSenderId: "946391404152",
+  appId: "1:946391404152:web:2897830dac645a632f678d",
+  measurementId: "G-XPVRYNM7TN"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
 const GROQ_MODELS = [
   'meta-llama/llama-4-scout-17b-16e-instruct',
   'qwen/qwen3-32b',
@@ -148,46 +159,23 @@ let currentMode = 'general';
 let chats = JSON.parse(localStorage.getItem('gamebot_chats') || '[]');
 let activeId = null;
 
-function init() {
-  // ล้างคีย์เก่าของ Google (AQ. / AIza) ออกถ้าค้างอยู่
-  const oldKey = localStorage.getItem('gamebot_apikey') || '';
-  if (oldKey.startsWith('AQ.') || oldKey.startsWith('AIza')) {
-    localStorage.removeItem('gamebot_apikey');
-  }
+window.toggleSidebar = () => document.getElementById('sidebar').classList.toggle('-translate-x-full');
 
-  const savedKey = localStorage.getItem('groq_apikey') || DEFAULT_API_KEY;
-  if (savedKey) {
-    document.getElementById('apiKeyInput').value = savedKey;
-    updateApiStatus(true);
-  }
-  if (!chats.length) newChat();
-  else loadChat(chats[0].id);
-  setMode('general');
-}
-
-function saveKey(val) {
+window.saveKey = (val) => {
   const key = val.trim();
+  const statusEl = document.getElementById('apiStatus');
   if (key) {
     localStorage.setItem('groq_apikey', key);
-    updateApiStatus(true);
-  } else {
-    localStorage.removeItem('groq_apikey');
-    updateApiStatus(false);
-  }
-}
-
-function updateApiStatus(hasKey) {
-  const statusEl = document.getElementById('apiStatus');
-  if (hasKey) {
     statusEl.textContent = '● พร้อมเชื่อมต่อ (Groq)';
     statusEl.className = 'text-[#39FF14] font-medium';
   } else {
+    localStorage.removeItem('groq_apikey');
     statusEl.textContent = '● ยังไม่ใส่ API Key';
     statusEl.className = 'text-amber-400 font-medium';
   }
-}
+};
 
-function toggleKeyVisibility() {
+window.toggleKeyVisibility = () => {
   const input = document.getElementById('apiKeyInput');
   const eyeOpen = document.getElementById('eyeOpenIcon');
   const eyeClosed = document.getElementById('eyeClosedIcon');
@@ -200,11 +188,9 @@ function toggleKeyVisibility() {
     eyeOpen.classList.remove('hidden');
     eyeClosed.classList.add('hidden');
   }
-}
+};
 
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
-
-function setMode(mode) {
+window.setMode = (mode) => {
   currentMode = mode;
   document.getElementById('modeBadge').textContent = `โหมด: ${MODES[mode].label}`;
   document.querySelectorAll('.mode-btn').forEach(b => {
@@ -214,43 +200,80 @@ function setMode(mode) {
   document.getElementById('quickPrompts').innerHTML = MODES[mode].samples.map(s =>
     `<button onclick="useSample('${s}')" class="text-xs bg-[#14141f] hover:border-[#39FF14] border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚡ ${s}</button>`
   ).join('');
-}
+};
 
-function useSample(text) {
+window.useSample = (text) => {
   document.getElementById('userInput').value = text;
   document.getElementById('userInput').focus();
+};
+
+// บันทึกข้อมูลแชตลงฐานข้อมูล Firebase Firestore
+async function syncChatToDB(chat) {
+  localStorage.setItem('gamebot_chats', JSON.stringify(chats));
+  const dbStatusEl = document.getElementById('dbStatus');
+  if (db && chat) {
+    try {
+      await setDoc(doc(db, "gamebot_chats", chat.id), {
+        id: chat.id,
+        title: chat.title,
+        updatedAt: Date.now(),
+        messages: chat.messages
+      });
+      dbStatusEl.textContent = '● Firebase Cloud';
+      dbStatusEl.className = 'text-[10px] text-[#39FF14] font-medium';
+    } catch (err) {
+      console.error("Firebase Sync Error:", err);
+      dbStatusEl.textContent = '● DB ติดสิทธิ์ (เช็ก Rules)';
+      dbStatusEl.className = 'text-[10px] text-red-400 font-medium';
+    }
+  }
 }
 
-function newChat() {
+window.newChat = async () => {
   const chat = {
     id: Date.now().toString(),
     title: 'แชตใหม่ #' + (chats.length + 1),
-    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** ขับเคลื่อนด้วย **Groq AI** ความเร็วสูง พร้อมช่วยแนะนำเกม จัดสเปกคอม และแก้ปัญหาเกมให้คุณแล้ว พิมพ์ถามได้เลย!' }]
+    updatedAt: Date.now(),
+    messages: [{ role: 'bot', text: 'สวัสดีเกมเมอร์! ผมคือ **GameBot** ขับเคลื่อนด้วย **Groq AI** และบันทึกข้อมูลบน **Firebase** พร้อมช่วยคุณแล้ว พิมพ์ถามได้เลย!' }]
   };
   chats.unshift(chat);
-  saveChats();
-  loadChat(chat.id);
-}
+  activeId = chat.id;
+  renderHistory();
+  renderMessages();
+  await syncChatToDB(chat);
+};
 
-function loadChat(id) {
+window.loadChat = (id) => {
   activeId = id;
   renderHistory();
   renderMessages();
-}
+};
 
-function deleteChat(e, id) {
+window.deleteChat = async (e, id) => {
   e.stopPropagation();
   chats = chats.filter(c => c.id !== id);
-  if (!chats.length) newChat();
-  else { saveChats(); if (activeId === id) loadChat(chats[0].id); else renderHistory(); }
-}
+  localStorage.setItem('gamebot_chats', JSON.stringify(chats));
+  if (db) {
+    try { await deleteDoc(doc(db, "gamebot_chats", id)); } catch (err) { console.error(err); }
+  }
+  if (!chats.length) await window.newChat();
+  else if (activeId === id) window.loadChat(chats[0].id);
+  else renderHistory();
+};
 
-function clearCurrentChat() {
+window.clearCurrentChat = async () => {
   const c = chats.find(x => x.id === activeId);
-  if (c) { c.messages = [c.messages[0]]; saveChats(); renderMessages(); }
-}
+  if (c) {
+    c.messages = [c.messages[0]];
+    renderMessages();
+    await syncChatToDB(c);
+  }
+};
 
-function saveChats() { localStorage.setItem('gamebot_chats', JSON.stringify(chats)); }
+window.copyMsg = (idx) => {
+  const chat = chats.find(c => c.id === activeId);
+  if (chat) navigator.clipboard.writeText(chat.messages[idx].text);
+};
 
 function renderHistory() {
   document.getElementById('historyList').innerHTML = chats.map(c => `
@@ -263,6 +286,7 @@ function renderHistory() {
 
 function renderMessages() {
   const chat = chats.find(c => c.id === activeId);
+  if (!chat) return;
   const box = document.getElementById('chatBox');
   box.innerHTML = chat.messages.map((m, idx) => m.role === 'user' ? `
     <div class="flex justify-end">
@@ -279,12 +303,7 @@ function renderMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
-function copyMsg(idx) {
-  const chat = chats.find(c => c.id === activeId);
-  navigator.clipboard.writeText(chat.messages[idx].text);
-}
-
-async function handleSend(e) {
+window.handleSend = async (e) => {
   e.preventDefault();
   const input = document.getElementById('userInput');
   const text = input.value.trim();
@@ -304,20 +323,19 @@ async function handleSend(e) {
 
   const reply = await fetchAIResponse(chat.messages.slice(1, -1));
   chat.messages[chat.messages.length - 1].text = reply;
-  saveChats();
   renderMessages();
+  await syncChatToDB(chat);
   btn.disabled = false; btn.textContent = 'ส่ง ➤';
-}
+};
 
-// เชื่อมต่อ Groq API (มาตรฐาน OpenAI-Compatible)
 async function fetchAIResponse(historyMessages) {
-  const apiKey = (document.getElementById('apiKeyInput').value || localStorage.getItem('groq_apikey') || DEFAULT_API_KEY).trim();
+  const apiKey = (document.getElementById('apiKeyInput').value || localStorage.getItem('groq_apikey') || '').trim();
   const sysPrompt = MODES[currentMode].prompt;
   const statusEl = document.getElementById('apiStatus');
   const modelTag = document.getElementById('activeModelTag');
 
   if (!apiKey) {
-    return '⚠️ **กรุณาวาง Groq API Key** (ขึ้นต้นด้วย `gsk_...`) ในช่องด้านซ้ายล่างก่อนเริ่มสนทนาครับ\n\nขอคีย์ฟรีได้ที่: [console.groq.com/keys](https://console.groq.com/keys)';
+    return '⚠️ **กรุณาวาง Groq API Key** (ขึ้นต้นด้วย `gsk_...`) ในช่องด้านซ้ายล่างก่อนเริ่มสนทนาครับ';
   }
 
   const messages = [
@@ -365,6 +383,38 @@ async function fetchAIResponse(historyMessages) {
   statusEl.textContent = '● เชื่อมต่อขัดข้อง';
   statusEl.className = 'text-red-400 font-medium';
   return `⚠️ **พบปัญหาขณะเชื่อมต่อ Groq API:** ${lastError}`;
+}
+
+function init() {
+  const savedKey = localStorage.getItem('groq_apikey');
+  if (savedKey) {
+    document.getElementById('apiKeyInput').value = savedKey;
+    window.saveKey(savedKey);
+  }
+  window.setMode('general');
+
+  // ดึงประวัติแชตทั้งหมดจาก Firestore แบบ Real-time
+  const q = query(collection(db, "gamebot_chats"), orderBy("updatedAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    const cloudChats = [];
+    snapshot.forEach((doc) => cloudChats.push(doc.data()));
+    if (cloudChats.length > 0) {
+      chats = cloudChats;
+      if (!activeId || !chats.find(c => c.id === activeId)) {
+        activeId = chats[0].id;
+      }
+      renderHistory();
+      renderMessages();
+    } else if (!chats.length) {
+      window.newChat();
+    }
+  }, (error) => {
+    console.error("Firestore Snapshot Error:", error);
+    document.getElementById('dbStatus').textContent = '● DB ติดสิทธิ์ (เช็ก Rules)';
+    document.getElementById('dbStatus').className = 'text-[10px] text-red-400 font-medium';
+    if (!chats.length) window.newChat();
+    else window.loadChat(chats[0].id);
+  });
 }
 
 init();
