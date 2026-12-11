@@ -53,7 +53,7 @@
       <span id="apiStatus" class="text-amber-400 font-medium">● ยังไม่ใส่ API Key</span>
     </div>
     <div class="relative flex items-center">
-      <input id="apiKeyInput" type="password" placeholder="วาง Groq API Key (gsk_...)" onchange="saveKey(this.value)"
+      <input id="apiKeyInput" type="password" placeholder="วาง Groq API Key (gsk_...)" oninput="saveKey(this.value)" onchange="saveKey(this.value)"
         class="w-full bg-[#0a0a0f] border border-zinc-700 rounded pl-2.5 pr-9 py-1.5 text-zinc-200 focus:outline-none focus:border-[#39FF14]">
       <button type="button" onclick="toggleKeyVisibility()" title="แสดง / ซ่อน API Key"
         class="absolute right-2 text-zinc-400 hover:text-[#39FF14] focus:outline-none p-0.5">
@@ -96,13 +96,14 @@
   <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
   <div id="quickPrompts" class="px-4 py-2 flex gap-2 overflow-x-auto"></div>
 
-  <form onsubmit="handleSend(event)" class="p-3 sm:p-4 border-t border-zinc-800 bg-[#0e0e16]">
+  <div class="p-3 sm:p-4 border-t border-zinc-800 bg-[#0e0e16]">
     <div class="max-w-4xl mx-auto flex gap-2">
-      <input id="userInput" type="text" required placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..."
+      <input id="userInput" type="text" placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..."
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleSend(); }"
         class="flex-1 bg-[#14141f] border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-[#39FF14]">
-      <button type="submit" id="sendBtn" class="neon-bg px-5 py-3 rounded-xl font-semibold text-sm hover:brightness-110 transition">ส่ง ➤</button>
+      <button type="button" id="sendBtn" onclick="handleSend()" class="neon-bg px-5 py-3 rounded-xl font-semibold text-sm hover:brightness-110 transition">ส่ง ➤</button>
     </div>
-  </form>
+  </div>
 </main>
 
 <!-- นำเข้า Firebase SDK -->
@@ -110,7 +111,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// ค่า Firebase Configuration ของโปรเจกต์ GameBot (gamebot-27788)
 const firebaseConfig = {
   apiKey: "AIzaSyBX585x2qd44Iusn3Fr1uFpSbARpy8GI90",
   authDomain: "gamebot-27788.firebaseapp.com",
@@ -121,8 +121,13 @@ const firebaseConfig = {
   measurementId: "G-XPVRYNM7TN"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+let db = null;
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch (e) {
+  console.error("Firebase Init Error:", e);
+}
 
 const GROQ_MODELS = [
   'meta-llama/llama-4-scout-17b-16e-instruct',
@@ -198,7 +203,7 @@ window.setMode = (mode) => {
     b.className = `mode-btn px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap ${active ? 'border-[#39FF14] bg-[#39FF14]/15 text-[#39FF14]' : 'border-zinc-700 text-zinc-300 hover:border-[#39FF14]'}`;
   });
   document.getElementById('quickPrompts').innerHTML = MODES[mode].samples.map(s =>
-    `<button onclick="useSample('${s}')" class="text-xs bg-[#14141f] hover:border-[#39FF14] border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚡ ${s}</button>`
+    `<button type="button" onclick="useSample('${s}')" class="text-xs bg-[#14141f] hover:border-[#39FF14] border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-lg whitespace-nowrap transition">⚡ ${s}</button>`
   ).join('');
 };
 
@@ -207,7 +212,6 @@ window.useSample = (text) => {
   document.getElementById('userInput').focus();
 };
 
-// บันทึกข้อมูลแชตลงฐานข้อมูล Firebase Firestore
 async function syncChatToDB(chat) {
   localStorage.setItem('gamebot_chats', JSON.stringify(chats));
   const dbStatusEl = document.getElementById('dbStatus');
@@ -241,6 +245,7 @@ window.newChat = async () => {
   renderHistory();
   renderMessages();
   await syncChatToDB(chat);
+  return chat;
 };
 
 window.loadChat = (id) => {
@@ -279,7 +284,7 @@ function renderHistory() {
   document.getElementById('historyList').innerHTML = chats.map(c => `
     <div onclick="loadChat('${c.id}')" class="group flex items-center justify-between p-2.5 rounded-lg cursor-pointer text-xs ${c.id === activeId ? 'bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14]' : 'hover:bg-zinc-800/60 text-zinc-300'}">
       <span class="truncate pr-2">💬 ${c.title}</span>
-      <button onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-red-400">🗑</button>
+      <button type="button" onclick="deleteChat(event, '${c.id}')" class="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-red-400">🗑</button>
     </div>
   `).join('');
 }
@@ -296,20 +301,25 @@ function renderMessages() {
       <div class="w-8 h-8 rounded-lg neon-bg flex items-center justify-center font-cyber text-xs font-bold shrink-0">GB</div>
       <div class="flex-1 bg-[#13131d] neon-border px-4 py-3 rounded-2xl rounded-tl-sm text-sm">
         <div class="md-body leading-relaxed">${marked.parse(m.text)}</div>
-        <button onclick="copyMsg(${idx})" class="mt-2 text-[11px] text-zinc-500 hover:text-[#39FF14]">📋 คัดลอกคำตอบ</button>
+        <button type="button" onclick="copyMsg(${idx})" class="mt-2 text-[11px] text-zinc-500 hover:text-[#39FF14]">📋 คัดลอกคำตอบ</button>
       </div>
     </div>`
   ).join('');
   box.scrollTop = box.scrollHeight;
 }
 
-window.handleSend = async (e) => {
-  e.preventDefault();
+window.handleSend = async () => {
   const input = document.getElementById('userInput');
   const text = input.value.trim();
   if (!text) return;
 
-  const chat = chats.find(c => c.id === activeId);
+  // ตรวจสอบให้แน่ใจว่ามีห้องแชตที่ใช้งานอยู่เสมอ
+  let chat = chats.find(c => c.id === activeId);
+  if (!chat) {
+    chat = chats.length ? chats[0] : await window.newChat();
+    activeId = chat.id;
+  }
+
   if (chat.messages.length === 1) chat.title = text.slice(0, 28);
   chat.messages.push({ role: 'user', text });
   input.value = '';
@@ -321,11 +331,16 @@ window.handleSend = async (e) => {
   chat.messages.push({ role: 'bot', text: '⏳ *กำลังประมวลผล...*' });
   renderMessages();
 
-  const reply = await fetchAIResponse(chat.messages.slice(1, -1));
-  chat.messages[chat.messages.length - 1].text = reply;
-  renderMessages();
-  await syncChatToDB(chat);
-  btn.disabled = false; btn.textContent = 'ส่ง ➤';
+  try {
+    const reply = await fetchAIResponse(chat.messages.slice(1, -1));
+    chat.messages[chat.messages.length - 1].text = reply;
+  } catch (err) {
+    chat.messages[chat.messages.length - 1].text = `⚠️ **เกิดข้อผิดพลาด:** ${err.message}`;
+  } finally {
+    renderMessages();
+    btn.disabled = false; btn.textContent = 'ส่ง ➤';
+    await syncChatToDB(chat);
+  }
 };
 
 async function fetchAIResponse(historyMessages) {
@@ -393,28 +408,33 @@ function init() {
   }
   window.setMode('general');
 
-  // ดึงประวัติแชตทั้งหมดจาก Firestore แบบ Real-time
-  const q = query(collection(db, "gamebot_chats"), orderBy("updatedAt", "desc"));
-  onSnapshot(q, (snapshot) => {
-    const cloudChats = [];
-    snapshot.forEach((doc) => cloudChats.push(doc.data()));
-    if (cloudChats.length > 0) {
-      chats = cloudChats;
-      if (!activeId || !chats.find(c => c.id === activeId)) {
-        activeId = chats[0].id;
+  // แสดงแชตที่มีอยู่ทันทีก่อนรอ Firebase โหลดเสร็จ
+  if (chats.length > 0) {
+    window.loadChat(chats[0].id);
+  } else {
+    window.newChat();
+  }
+
+  // ซิงก์ข้อมูล Real-time จาก Firestore
+  if (db) {
+    const q = query(collection(db, "gamebot_chats"), orderBy("updatedAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      const cloudChats = [];
+      snapshot.forEach((doc) => cloudChats.push(doc.data()));
+      if (cloudChats.length > 0) {
+        chats = cloudChats;
+        if (!activeId || !chats.find(c => c.id === activeId)) {
+          activeId = chats[0].id;
+        }
+        renderHistory();
+        renderMessages();
       }
-      renderHistory();
-      renderMessages();
-    } else if (!chats.length) {
-      window.newChat();
-    }
-  }, (error) => {
-    console.error("Firestore Snapshot Error:", error);
-    document.getElementById('dbStatus').textContent = '● DB ติดสิทธิ์ (เช็ก Rules)';
-    document.getElementById('dbStatus').className = 'text-[10px] text-red-400 font-medium';
-    if (!chats.length) window.newChat();
-    else window.loadChat(chats[0].id);
-  });
+    }, (error) => {
+      console.error("Firestore Snapshot Error:", error);
+      document.getElementById('dbStatus').textContent = '● DB ติดสิทธิ์ (เช็ก Rules)';
+      document.getElementById('dbStatus').className = 'text-[10px] text-red-400 font-medium';
+    });
+  }
 }
 
 init();
