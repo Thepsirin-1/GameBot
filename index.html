@@ -29,46 +29,70 @@ body{font-family:'Kanit',sans-serif;background:var(--bg);color:var(--txt)}
 
 <!-- Sidebar -->
 <aside id="sidebar" style="width:272px;background:var(--side);border-color:var(--brd)" class="border-r flex flex-col shrink-0 fixed md:static inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform md:transition-none">
+  <!-- Header -->
   <div class="p-3 border-b flex items-center justify-between gap-2" style="border-color:var(--brd)">
     <div class="flex items-center gap-2 min-w-0">
-      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:var(--acc)"></span>
-      <span class="font-cyber text-base tracking-wider neon-t truncate">GAMEBOT</span>
+      <img src="5854346377710057258.png" alt="GameBot Logo" class="w-7 h-7 object-contain rounded">
+      <span class="font-cyber text-sm tracking-wider neon-t truncate">GAMEBOT</span>
     </div>
     <div class="flex items-center gap-1">
-      <button onclick="toggleSearch()" title="ค้นหา" class="p-1.5 rounded hover:opacity-75 text-xs">🔍</button>
-      <button onclick="toggleSide()" title="ซ่อนแถบ" class="p-1.5 rounded hover:opacity-75 text-sm">☰</button>
+      <button onclick="toggleSearch()" title="ค้นหา" class="p-1.5 rounded hover:opacity-75 text-xs text-slate-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </button>
+      <button onclick="toggleTheme()" id="themeBtn" title="สลับธีม" class="p-1.5 rounded hover:opacity-75 text-slate-400">
+        <svg id="sunIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z"/></svg>
+        <svg id="moonIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+      <button onclick="toggleSide()" title="ซ่อนแถบ" class="p-1.5 rounded hover:opacity-75 text-slate-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
   </div>
+
   <div id="searchWrap" class="hidden px-3 pt-2">
     <input id="searchInput" oninput="renderHist()" placeholder="ค้นหาประวัติแชท..." style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-lg px-2.5 py-1.5 text-xs focus:outline-none">
   </div>
-  <div class="p-3 border-b space-y-1.5 text-xs" style="border-color:var(--brd)">
-    <div class="flex justify-between items-center text-[11px]" style="color:var(--sub)">
-      <span id="aiLbl">AI: Groq Fast</span>
-      <span id="apiStat" class="text-amber-500">● ไม่มี Key</span>
-    </div>
-    <div class="relative flex items-center">
-      <input id="keyInp" type="password" placeholder="Groq API Key (gsk_...)" oninput="saveKey(this.value)" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-lg pl-2.5 pr-8 py-1.5 focus:outline-none">
-      <button type="button" onclick="toggleKey()" class="absolute right-2 text-xs opacity-70 hover:opacity-100">👁</button>
-    </div>
-  </div>
+
   <div class="p-3 pb-2">
-    <button onclick="newChat()" class="w-full py-2 rounded-lg neon-b font-semibold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 transition"><span>+</span> แชทใหม่</button>
+    <button onclick="newChat()" class="w-full py-2 rounded-lg neon-b font-semibold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      แชทใหม่
+    </button>
   </div>
+
   <div class="px-3 py-1 flex items-center justify-between text-[11px]" style="color:var(--sub)">
-    <div class="flex items-center gap-1.5">
-      <span class="font-medium">ทั้งหมด</span>
-      <select id="filterSel" onchange="renderHist()" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="border rounded px-1 py-0.5 text-[10px] focus:outline-none">
-        <option value="all">ทุกโหมด</option>
+    <div class="flex items-center gap-1.5 w-full">
+      <span class="font-medium whitespace-nowrap">ประวัติการแชท</span>
+      <select id="filterSel" onchange="renderHist()" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="border rounded px-1 py-0.5 text-[10px] focus:outline-none ml-auto">
+        <option value="all">ทั้งหมด</option>
         <option value="general">ถามตอบเกม</option>
         <option value="recommend">แนะนำเกม</option>
         <option value="spec">จัดสเปกคอม</option>
         <option value="troubleshoot">แก้ปัญหาเกม</option>
       </select>
     </div>
-    <span id="dbStat" class="text-[10px] neon-t">● Cloud</span>
   </div>
+
+  <!-- Chat History -->
   <div id="histList" class="flex-1 overflow-y-auto px-2.5 py-1 space-y-1"></div>
+
+  <!-- API Key at Bottom -->
+  <div class="p-3 border-t space-y-1.5 text-xs" style="border-color:var(--brd);background:var(--panel)">
+    <div class="flex justify-between items-center text-[10px]" style="color:var(--sub)">
+      <span id="aiLbl">Groq</span>
+      <div id="apiStatWrap" class="flex items-center gap-1">
+        <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span id="apiStat" class="text-amber-500">ไม่พร้อมใช้งาน</span>
+      </div>
+    </div>
+    <div class="relative flex items-center">
+      <input id="keyInp" type="password" placeholder="Groq API Key (gsk_...)" oninput="saveKey(this.value)" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:outline-none">
+      <button type="button" onclick="toggleKey()" class="absolute right-2 text-xs opacity-70 hover:opacity-100 text-slate-400">
+        <svg id="eyeOpen" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        <svg id="eyeClose" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>
+      </button>
+    </div>
+  </div>
 </aside>
 
 <!-- Resize Handle -->
@@ -78,28 +102,61 @@ body{font-family:'Kanit',sans-serif;background:var(--bg);color:var(--txt)}
 <main class="flex-1 flex flex-col min-w-0">
   <header style="background:var(--panel);border-color:var(--brd)" class="h-12 border-b flex items-center justify-between px-3 shrink-0">
     <div class="flex items-center gap-2">
-      <button id="openSideBtn" onclick="toggleSide()" class="hidden p-1.5 rounded hover:opacity-75">☰</button>
-      <span class="text-sm font-medium">GameBot Assistant</span>
-      <span id="modelTag" class="hidden sm:inline text-[10px] px-2 py-0.5 rounded border neon-t" style="border-color:var(--brd)">Groq</span>
+      <button id="openSideBtn" onclick="toggleSide()" class="hidden p-1.5 rounded hover:opacity-75 text-slate-400">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="text-sm font-semibold tracking-wide font-cyber neon-t">GameBot Assistant</span>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="toggleTheme()" id="themeBtn" title="สลับธีม" class="text-xs px-2 py-1 rounded border" style="border-color:var(--brd)">☀️</button>
-      <button onclick="clearChat()" class="text-xs px-2 py-1 rounded border hover:text-red-400" style="border-color:var(--brd)">ล้างแชท</button>
+      <button onclick="clearChat()" class="text-xs px-2.5 py-1 rounded border hover:text-red-400 flex items-center gap-1" style="border-color:var(--brd)">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        ล้างแชท
+      </button>
     </div>
   </header>
 
+  <!-- Chat Content -->
   <div id="chatBox" class="flex-1 overflow-y-auto px-4 sm:px-8 py-4 space-y-4"></div>
 
+  <!-- Image Preview Bar -->
+  <div id="previewBar" class="hidden px-4 sm:px-8 shrink-0">
+    <div class="max-w-4xl mx-auto flex items-center gap-2 p-2 border rounded-xl" style="background:var(--card);border-color:var(--brd)">
+      <div class="relative w-12 h-12 bg-black/20 rounded-lg overflow-hidden border border-zinc-700">
+        <img id="imgPreview" class="w-full h-full object-cover">
+        <button onclick="clearImage()" class="absolute top-0 right-0 bg-red-600 hover:bg-red-700 text-white rounded-bl p-0.5 text-[8px]">✕</button>
+      </div>
+      <span class="text-xs text-slate-400 truncate" id="imgName">รูปภาพที่เลือก</span>
+    </div>
+  </div>
+
+  <!-- Input Area -->
   <div class="px-4 sm:px-8 pb-4 pt-2 shrink-0">
-    <div class="max-w-4xl mx-auto flex items-center gap-2 p-2 rounded-2xl border shadow-sm" style="background:var(--inp);border-color:var(--brd)">
+    <div class="max-w-4xl mx-auto flex items-center gap-1.5 p-2 rounded-2xl border shadow-sm" style="background:var(--inp);border-color:var(--brd)">
+      <!-- Upload File Button -->
+      <button onclick="$('fileInp').click()" title="เพิ่มไฟล์หรือรูปภาพ" class="p-2 rounded-xl hover:opacity-80 text-slate-400 hover:text-green-400 transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      </button>
+      <input type="file" id="fileInp" accept="image/*" class="hidden" onchange="handleFile(this.files[0])">
+
+      <!-- Text Input -->
       <input id="uInp" type="text" placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..." onkeydown="if(event.key==='Enter'){event.preventDefault();send()}" class="flex-1 bg-transparent px-2 py-1.5 text-sm focus:outline-none min-w-0">
-      <select id="modeSel" onchange="setMode(this.value)" style="background:var(--card);border-color:var(--brd);color:var(--txt)" class="border rounded-xl px-2 py-1.5 text-xs focus:outline-none shrink-0 cursor-pointer">
-        <option value="general">🎮 ถามตอบเกม</option>
-        <option value="recommend">🕹️ แนะนำเกม</option>
-        <option value="spec">💻 จัดสเปกคอม</option>
-        <option value="troubleshoot">🛠️ แก้ปัญหาเกม</option>
-      </select>
-      <button id="sendBtn" onclick="send()" class="neon-b px-4 py-1.5 rounded-xl font-semibold text-xs hover:brightness-110 shrink-0 transition">ส่ง ➤</button>
+
+      <!-- Mode Selector -->
+      <div class="relative shrink-0 flex items-center">
+        <select id="modeSel" onchange="setMode(this.value)" onfocus="$('arrDown').classList.add('rotate-180')" onblur="$('arrDown').classList.remove('rotate-180')" style="background:var(--card);border-color:var(--brd);color:var(--txt)" class="appearance-none border rounded-xl pl-2.5 pr-6 py-1.5 text-xs focus:outline-none cursor-pointer">
+          <option value="general">🎮 ถามตอบเกม</option>
+          <option value="recommend">🕹️ แนะนำเกม</option>
+          <option value="spec">💻 จัดสเปกคอม</option>
+          <option value="troubleshoot">🛠️ แก้ปัญหาเกม</option>
+        </select>
+        <svg id="arrDown" class="w-3 h-3 absolute right-2 pointer-events-none text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </div>
+
+      <!-- Send Button -->
+      <button id="sendBtn" onclick="send()" class="neon-b px-4 py-1.5 rounded-xl font-semibold text-xs hover:brightness-110 shrink-0 transition flex items-center gap-1">
+        ส่ง
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </button>
     </div>
   </div>
 </main>
@@ -119,7 +176,7 @@ const MODES={
   troubleshoot:'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบภาษาไทย วิเคราะห์สาเหตุและบอกวิธีแก้เป็นขั้นตอน'
 };
 
-let mode='general',activeId=null,chats=JSON.parse(localStorage.getItem('gb_chats')||'[]'),delIds=new Set(JSON.parse(localStorage.getItem('gb_del')||'[]'));
+let mode='general',activeId=null,chats=JSON.parse(localStorage.getItem('gb_chats')||'[]'),delIds=new Set(JSON.parse(localStorage.getItem('gb_del')||'[]')),pendingImg=null;
 const $=id=>document.getElementById(id),saveL=()=>{localStorage.setItem('gb_chats',JSON.stringify(chats));localStorage.setItem('gb_del',JSON.stringify([...delIds]))};
 
 // Sidebar resize & toggle
@@ -135,28 +192,57 @@ rz.onmousedown=()=>{drag=true;document.body.style.userSelect='none'};
 window.onmousemove=e=>{if(!drag)return;const w=Math.min(460,Math.max(210,e.clientX));$('sidebar').style.width=w+'px'};
 window.onmouseup=()=>{drag=false;document.body.style.userSelect=''};
 
-// Theme & Key
-window.toggleTheme=()=>{const l=document.body.classList.toggle('light');localStorage.setItem('gb_theme',l?'l':'d');$('themeBtn').textContent=l?'🌙':'☀️'};
-window.saveKey=v=>{const k=v.trim(),s=$('apiStat');if(k){localStorage.setItem('groq_apikey',k);s.textContent='● พร้อมใช้';s.className='neon-t'}else{localStorage.removeItem('groq_apikey');s.textContent='● ไม่มี Key';s.className='text-amber-500'}};
-window.toggleKey=()=>{const i=$('keyInp');i.type=i.type==='password'?'text':'password'};
+// Theme & Key Status
+window.toggleTheme=()=>{
+  const l=document.body.classList.toggle('light');localStorage.setItem('gb_theme',l?'l':'d');
+  $('sunIcon').classList.toggle('hidden',l);$('moonIcon').classList.toggle('hidden',!l);
+};
+window.saveKey=v=>{
+  const k=v.trim(),dot=$('apiDot'),stat=$('apiStat');
+  if(!k){
+    localStorage.removeItem('groq_apikey');stat.textContent='ไม่พร้อมใช้งาน';stat.className='text-amber-500';dot.className='w-2 h-2 rounded-full bg-amber-500';
+  }else{
+    localStorage.setItem('groq_apikey',k);
+    if(k.startsWith('gsk_')){
+      stat.textContent='พร้อมใช้งาน';stat.className='neon-t';dot.className='w-2 h-2 rounded-full bg-green-500';
+    }else{
+      stat.textContent='API หรือ Key ไม่ถูกต้อง';stat.className='text-red-500';dot.className='w-2 h-2 rounded-full bg-red-500';
+    }
+  }
+};
+window.toggleKey=()=>{
+  const i=$('keyInp'),o=$('eyeOpen'),c=$('eyeClose');
+  i.type=i.type==='password'?'text':'password';o.classList.toggle('hidden');c.classList.toggle('hidden');
+};
 window.setMode=m=>{mode=m;const c=chats.find(x=>x.id===activeId);if(c){c.mode=m;saveL()}};
+
+// Image Upload / Paste
+window.handleFile=f=>{
+  if(!f||!f.type.startsWith('image/'))return;
+  const r=new FileReader();r.onload=e=>{
+    pendingImg=e.target.result;$('imgPreview').src=pendingImg;$('imgName').textContent=f.name;$('previewBar').classList.remove('hidden');
+  };r.readAsDataURL(f);
+};
+window.clearImage=()=>{pendingImg=null;$('previewBar').classList.add('hidden');$('fileInp').value=''};
+document.addEventListener('paste',e=>{
+  const items=(e.clipboardData||e.originalEvent.clipboardData).items;
+  for(const i of items)if(i.type.indexOf('image')===0)handleFile(i.getAsFile());
+});
 
 // Firebase Sync
 async function syncDB(c){
   saveL();if(!db||!c||delIds.has(c.id))return;
-  try{await setDoc(doc(db,"gamebot_chats",c.id),{id:c.id,title:c.title,mode:c.mode||'general',updatedAt:c.updatedAt||Date.now(),messages:c.messages});$('dbStat').textContent='● Cloud';$('dbStat').className='text-[10px] neon-t'}
-  catch(e){$('dbStat').textContent='● DB Error';$('dbStat').className='text-[10px] text-red-400'}
+  try{await setDoc(doc(db,"gamebot_chats",c.id),{id:c.id,title:c.title,mode:c.mode||'general',updatedAt:c.updatedAt||Date.now(),messages:c.messages})}catch(e){console.error(e)}
 }
 
 window.newChat=async()=>{
-  const c={id:Date.now().toString(),title:'แชทใหม่',mode,updatedAt:Date.now(),messages:[]};
-  chats.unshift(c);activeId=c.id;renderHist();renderMsgs();saveL();return c;
+  activeId='temp_new';renderHist();renderMsgs();
 };
 window.loadChat=id=>{activeId=id;const c=chats.find(x=>x.id===id);if(c?.mode){mode=c.mode;$('modeSel').value=mode}renderHist();renderMsgs()};
 window.delChat=async(e,id)=>{
   e.stopPropagation();delIds.add(id);chats=chats.filter(c=>c.id!==id);saveL();
   if(db)try{await deleteDoc(doc(db,"gamebot_chats",id))}catch(err){console.error(err)}
-  if(!chats.length)await newChat();else if(activeId===id)loadChat(chats[0].id);else renderHist();
+  if(!chats.length)newChat();else if(activeId===id)loadChat(chats[0].id);else renderHist();
 };
 window.clearChat=async()=>{const c=chats.find(x=>x.id===activeId);if(c){c.messages=[];renderMsgs();await syncDB(c)}};
 window.copyMsg=i=>{const c=chats.find(x=>x.id===activeId);if(c)navigator.clipboard.writeText(c.messages[i].text)};
@@ -164,66 +250,93 @@ window.copyMsg=i=>{const c=chats.find(x=>x.id===activeId);if(c)navigator.clipboa
 window.renderHist=()=>{
   const q=($('searchInput').value||'').toLowerCase(),f=$('filterSel').value;
   $('histList').innerHTML=chats.filter(c=>(f==='all'||(c.mode||'general')===f)&&c.title.toLowerCase().includes(q)).map(c=>`
-    <div onclick="loadChat('${c.id}')" class="group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer text-xs ${c.id===activeId?'neon-t font-medium':'hover:opacity-80'}" style="${c.id===activeId?'background:var(--acc-bg)':''}">
+    <div onclick="loadChat('${c.id}')" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer text-xs ${c.id===activeId?'neon-t font-medium':'hover:opacity-80'}" style="${c.id===activeId?'background:var(--acc-bg)':''}">
       <span class="truncate pr-1">💬 ${c.title}</span>
-      <button onclick="delChat(event,'${c.id}')" class="opacity-0 group-hover:opacity-100 hover:text-red-400 px-1">🗑</button>
-    </div>`).join('')||'<div class="text-center text-[11px] py-4 opacity-50">ไม่พบประวัติ</div>';
+      <button onclick="delChat(event,'${c.id}')" class="opacity-0 group-hover:opacity-100 hover:text-red-400 px-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+    </div>`).join('')||'<div class="text-center text-[11px] py-4 opacity-50">ไม่มีประวัติการแชท</div>';
 };
 
 function renderMsgs(){
-  const c=chats.find(x=>x.id===activeId),box=$('chatBox');if(!c)return;
-  if(!c.messages.length){
-    box.innerHTML=`<div class="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto py-12">
-      <div class="w-12 h-12 rounded-2xl neon-b flex items-center justify-center font-cyber text-lg font-bold mb-3">GB</div>
-      <h2 class="text-xl font-semibold mb-1">สวัสดีเกมเมอร์! ผมคือ <span class="neon-t">GameBot</span></h2>
-      <p class="text-sm opacity-70">AI ผู้ช่วยตอบคำถามเกม แนะนำเกม จัดสเปกคอม และแก้ปัญหา Error พิมพ์คำถามด้านล่างได้เลย</p>
+  const c=chats.find(x=>x.id===activeId),box=$('chatBox');
+  if(!c||!c.messages.length){
+    box.innerHTML=`<div class="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-12">
+      <img src="5854346377710057258.png" alt="GameBot" class="w-16 h-16 object-contain mb-4 animate-bounce">
+      <h2 class="text-2xl font-bold mb-2 tracking-wide font-cyber">เราจะเริ่มตรงไหนก่อนดี?</h2>
+      <p class="text-sm opacity-60 max-w-md">ผมคือ <span class="neon-t font-semibold">GameBot AI</span> ผู้ช่วยตอบคำถามเกม แนะนำเกม จัดสเปกคอม และแก้ปัญหา Error พิมพ์ถามหรือวางรูปภาพได้เลย</p>
     </div>`;return;
   }
   box.innerHTML=c.messages.map((m,i)=>m.role==='user'?
-    `<div class="flex justify-end"><div class="max-w-[80%] px-4 py-2 rounded-2xl rounded-tr-sm text-sm" style="background:var(--acc-bg);border:1px solid var(--acc)">${m.text}</div></div>`:
-    `<div class="flex gap-3 max-w-3xl"><div class="w-7 h-7 rounded-lg neon-b flex items-center justify-center font-cyber text-[10px] font-bold shrink-0">GB</div><div class="flex-1 px-4 py-3 rounded-2xl rounded-tl-sm text-sm border" style="background:var(--card);border-color:var(--brd)"><div class="md leading-relaxed">${marked.parse(m.text)}</div><button onclick="copyMsg(${i})" class="mt-2 text-[11px] opacity-60 hover:opacity-100">📋 คัดลอก</button></div></div>`
+    `<div class="flex justify-end flex-col items-end gap-1">
+      ${m.image?`<img src="${m.image}" class="max-w-[240px] rounded-lg border border-green-500/30 mb-1">`:''}
+      <div class="max-w-[80%] px-4 py-2 rounded-2xl rounded-tr-sm text-sm" style="background:var(--acc-bg);border:1px solid var(--acc)">${m.text}</div>
+    </div>`:
+    `<div class="flex gap-3 max-w-3xl">
+      <div class="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-zinc-700 bg-zinc-900 flex items-center justify-center">
+        <img src="5854346377710057258.png" class="w-5 h-5 object-contain">
+      </div>
+      <div class="flex-1 px-4 py-3 rounded-2xl rounded-tl-sm text-sm border" style="background:var(--card);border-color:var(--brd)">
+        <div class="md leading-relaxed">${marked.parse(m.text)}</div>
+        <button onclick="copyMsg(${i})" class="mt-2 text-[11px] opacity-60 hover:opacity-100 flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          คัดลอก
+        </button>
+      </div>
+    </div>`
   ).join('');
   box.scrollTop=box.scrollHeight;
 }
 
 window.send=async()=>{
-  const inp=$('uInp'),text=inp.value.trim();if(!text)return;
-  let c=chats.find(x=>x.id===activeId)||chats[0]||await newChat();activeId=c.id;
-  if(!c.messages.length){c.title=text.slice(0,28);c.mode=mode}
-  c.updatedAt=Date.now();c.messages.push({role:'user',text});inp.value='';renderHist();renderMsgs();
+  const inp=$('uInp'),text=inp.value.trim();if(!text&&!pendingImg)return;
+  let c=chats.find(x=>x.id===activeId);
+  if(!c||activeId==='temp_new'){
+    c={id:Date.now().toString(),title:text?text.slice(0,28):'แชทรูปภาพ',mode,updatedAt:Date.now(),messages:[]};
+    chats.unshift(c);activeId=c.id;
+  }
+  c.updatedAt=Date.now();
+  c.messages.push({role:'user',text,image:pendingImg});
+  inp.value='';clearImage();renderHist();renderMsgs();
+
   const btn=$('sendBtn');btn.disabled=true;btn.textContent='...';
   c.messages.push({role:'bot',text:'⏳ *กำลังประมวลผล...*'});renderMsgs();
+
   try{c.messages[c.messages.length-1].text=await askAI(c.messages.slice(0,-1))}
   catch(e){c.messages[c.messages.length-1].text=`⚠️ **Error:** ${e.message}`}
-  finally{renderMsgs();btn.disabled=false;btn.textContent='ส่ง ➤';await syncDB(c)}
+  finally{renderMsgs();btn.disabled=false;btn.innerHTML='ส่ง <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';await syncDB(c)}
 };
 
 async function askAI(hist){
   const key=($('keyInp').value||localStorage.getItem('groq_apikey')||'').trim();
-  if(!key)return'⚠️ กรุณาใส่ **Groq API Key** (`gsk_...`) ในแถบด้านซ้ายก่อนใช้งานครับ';
+  if(!key)return'⚠️ กรุณาใส่ **Groq API Key** (`gsk_...`) ในแถบด้านล่างก่อนใช้งานครับ';
   const msgs=[{role:'system',content:MODES[mode]},...hist.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))];
   let err='';
   for(const m of MODELS){
     try{
       const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model:m,messages:msgs,temperature:.7,max_tokens:2048})});
       const d=await r.json();
-      if(r.ok&&d.choices?.[0]?.message?.content){const n=m.split('/').pop();$('aiLbl').textContent=`AI: ${n}`;$('modelTag').textContent=n;$('apiStat').textContent='● เชื่อมต่อแล้ว';$('apiStat').className='neon-t';return d.choices[0].message.content}
+      if(r.ok&&d.choices?.[0]?.message?.content){
+        const n=m.split('/').pop();$('aiLbl').textContent=n;
+        $('apiStat').textContent='พร้อมใช้งาน';$('apiStat').className='neon-t';$('apiDot').className='w-2 h-2 rounded-full bg-green-500';
+        return d.choices[0].message.content;
+      }
       err=d.error?.message||`HTTP ${r.status}`;
     }catch(e){err=e.message}
   }
-  $('apiStat').textContent='● ขัดข้อง';$('apiStat').className='text-red-400';
+  $('apiStat').textContent='ไม่พร้อมใช้งาน';$('apiStat').className='text-red-400';$('apiDot').className='w-2 h-2 rounded-full bg-red-500';
   return`⚠️ **เชื่อมต่อไม่สำเร็จ:** ${err}`;
 }
 
 // Init
-if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('themeBtn').textContent='🌙'}
+if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('sunIcon').classList.add('hidden');$('moonIcon').classList.remove('hidden')}
 const sk=localStorage.getItem('groq_apikey');if(sk){$('keyInp').value=sk;saveKey(sk)}
 if(chats.length)loadChat(chats[0].id);else newChat();
 if(db){
   onSnapshot(query(collection(db,"gamebot_chats"),orderBy("updatedAt","desc")),snap=>{
     const arr=[];snap.forEach(d=>{const x=d.data();if(!delIds.has(x.id))arr.push(x)});
     if(arr.length){chats=arr;saveL();if(!chats.find(c=>c.id===activeId))activeId=chats[0].id;renderHist();renderMsgs()}
-  },()=>{$('dbStat').textContent='● DB Error';$('dbStat').className='text-[10px] text-red-400'});
+  },()=>{});
 }
 </script>
 </body>
