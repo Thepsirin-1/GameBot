@@ -65,7 +65,6 @@ body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cy
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import{getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 let db;try{db=getFirestore(initializeApp({apiKey:"AIzaSyBX585x2qd44Iusn3Fr1uFpSbARpy8GI90",authDomain:"gamebot-27788.firebaseapp.com",projectId:"gamebot-27788",storageBucket:"gamebot-27788.firebasestorage.app",messagingSenderId:"946391404152",appId:"1:946391404152:web:2897830dac645a632f678d",measurementId:"G-XPVRYNM7TN"}))}catch{}
-const DEFAULT_GEMINI_KEY="";
 const $=id=>document.getElementById(id),sv=(c,d)=>`<svg class="${c}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
 const I={
   all:sv('w-3.5 h-3.5 text-violet-400','M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z'),
@@ -81,7 +80,7 @@ const I={
   spin:'<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>'
 };
 const L={all:'ทั้งหมด',general:'ถามตอบเกม',recommend:'แนะนำเกม',spec:'จัดสเปกคอม',troubleshoot:'แก้ปัญหาเกม'},M_K=['general','recommend','spec','troubleshoot'];
-const MODELS=['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash'];
+const MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
 const MODES={general:'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบเป็นภาษาไทยกระชับ ชัดเจน เป็นกันเอง ใช้ Markdown ให้อ่านง่าย',recommend:'คุณคือ GameBot ผู้เชี่ยวชาญแนะนำเกม ตอบภาษาไทย แนะนำเป็นข้อๆ พร้อมแนวเกม จุดเด่น สเปก และแพลตฟอร์ม',spec:'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอม ตอบภาษาไทย แนะนำ CPU GPU RAM Storage PSU เป็นตาราง พร้อมงบและ FPS',troubleshoot:'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบภาษาไทย วิเคราะห์สาเหตุและบอกวิธีแก้เป็นขั้นตอน'};
 const okC=c=>c&&Array.isArray(c.messages)&&c.messages.some(m=>m.role==='user')&&c.messages.some(m=>m.role==='bot'&&m.text&&m.text!=='*กำลังประมวลผล...*');
 let mode='general',filter='all',activeId='temp_new',draftChat=null,att=null,sideOpen=true,drag=false;
@@ -143,8 +142,8 @@ window.send=async()=>{
   catch(e){c.messages[c.messages.length-1].text=`**Error:** ${e.message}`}finally{renderMsgs();btn.disabled=false;btn.innerHTML=I.send}
 };
 async function askAI(hist){
-  const key=($('keyInp').value||localStorage.getItem('gemini_apikey')||DEFAULT_GEMINI_KEY).trim();
-  if(!key)return'กรุณาใส่ **Gemini API Key** ที่มุมซ้ายล่างก่อนใช้งานครับ';
+  const key=($('keyInp').value||localStorage.getItem('gemini_apikey')||'').trim();
+  if(!key)return'กรุณาใส่ **Gemini API Key** (`AIza...`) ที่มุมซ้ายล่างก่อนใช้งานครับ';
   const contents=hist.map(m=>{
     const parts=[];
     const txt=m.fileText?`${m.text}\n\n[ไฟล์แนบ: ${m.fileName}]\n${m.fileText}`:(m.text||(m.image?'ช่วยดูรูปภาพนี้ให้หน่อย':''));
@@ -179,10 +178,10 @@ async function askAI(hist){
     }catch(e){err=e.message}
   }
   setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500');
-  return`**เชื่อมต่อไม่สำเร็จ:** ${err}\n\n*(หากขึ้น Invalid API key กรุณาใช้ Key จาก Google AI Studio ที่ขึ้นต้นด้วย \`AIza...\`)*`;
+  return`**เชื่อมต่อไม่สำเร็จ:** ${err}\n\n*(กรุณาใช้ API Key จาก Google AI Studio ที่ขึ้นต้นด้วย \`AIza...\`)*`;
 }
 if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('sunIcon').classList.add('hidden');$('moonIcon').classList.remove('hidden')}
-const sk=localStorage.getItem('gemini_apikey')||DEFAULT_GEMINI_KEY;
+const sk=localStorage.getItem('gemini_apikey')||'';
 if(sk){$('keyInp').value=sk;saveKey(sk)}
 renderHist();renderMsgs();
 if(db)onSnapshot(query(collection(db,"gamebot_chats"),orderBy("updatedAt","desc")),s=>{const a=[];s.forEach(d=>{const x=d.data();if(!delIds.has(x.id)&&okC(x))a.push(x)});chats=a;saveL();renderHist();if(activeId!=='temp_new'&&!draftChat)renderMsgs()},()=>{});
