@@ -163,34 +163,33 @@ async function askAI(hist){
   });
   let err='';
   for(const m of MODELS){
-    try{
-      const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-      const r=await fetch(url,{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
+    for(const useSearch of [true, false]){
+      try{
+        const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+        const body={
           systemInstruction:{parts:[{text:`${MODES[mode]}\nวันที่ปัจจุบันคือ ${today}`}]},
           contents,
-          tools:[{googleSearch:{}}],
           generationConfig:{temperature:0.7,maxOutputTokens:2048}
-        })
-      });
-      const d=await r.json();
-      const cand=d.candidates?.[0];
-      const out=cand?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
-      if(r.ok&&out){
-        const chunks=cand?.groundingMetadata?.groundingChunks||[];
-        const sources=chunks.filter(ch=>ch.web?.uri).map(ch=>({title:ch.web.title,uri:ch.web.uri}));
-        const uniq=sources.filter((s,i,a)=>a.findIndex(x=>x.uri===s.uri)===i);
-        $('aiLbl').textContent=m;
-        setSt('พร้อมใช้งาน','neon-t','bg-green-500');
-        return{text:out,sources:uniq};
-      }
-      err=d.error?.message||`HTTP ${r.status}`;
-    }catch(e){err=e.message}
+        };
+        if(useSearch)body.tools=[{googleSearch:{}}];
+        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const d=await r.json();
+        const cand=d.candidates?.[0];
+        const out=cand?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
+        if(r.ok&&out){
+          const chunks=cand?.groundingMetadata?.groundingChunks||[];
+          const sources=chunks.filter(ch=>ch.web?.uri).map(ch=>({title:ch.web.title,uri:ch.web.uri}));
+          const uniq=sources.filter((s,i,a)=>a.findIndex(x=>x.uri===s.uri)===i);
+          $('aiLbl').textContent=useSearch?`${m} (Search)`:m;
+          setSt('พร้อมใช้งาน','neon-t','bg-green-500');
+          return{text:out,sources:uniq};
+        }
+        err=d.error?.message||`HTTP ${r.status}`;
+      }catch(e){err=e.message}
+    }
   }
   setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500');
-  return{text:`**เชื่อมต่อไม่สำเร็จ:** ${err}\n\n*(กรุณาใช้ API Key จาก Google AI Studio ที่ขึ้นต้นด้วย \`AIza...\`)*`,sources:[]};
+  return{text:`**เชื่อมต่อไม่สำเร็จ:** ${err}`,sources:[]};
 }
 if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('sunIcon').classList.add('hidden');$('moonIcon').classList.remove('hidden')}
 const sk=localStorage.getItem('gemini_apikey')||'';
