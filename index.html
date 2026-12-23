@@ -33,9 +33,9 @@ body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cy
   </div>
   <div id="histList" class="flex-1 overflow-y-auto px-2.5 py-1 space-y-1"></div>
   <div class="p-3 border-t space-y-1.5 text-xs" style="border-color:var(--brd);background:var(--panel)">
-    <div class="flex justify-between items-center text-[10px]" style="color:var(--sub)"><span id="aiLbl">Groq</span><div class="flex items-center gap-1"><span id="apiDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="apiStat" class="text-amber-500">ไม่พร้อมใช้งาน</span></div></div>
+    <div class="flex justify-between items-center text-[10px]" style="color:var(--sub)"><span id="aiLbl">Gemini</span><div class="flex items-center gap-1"><span id="apiDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="apiStat" class="text-amber-500">ไม่พร้อมใช้งาน</span></div></div>
     <div class="relative flex items-center">
-      <input id="keyInp" type="password" placeholder="Groq API Key (gsk_...)" oninput="saveKey(this.value)" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:outline-none">
+      <input id="keyInp" type="password" placeholder="Gemini API Key (AIza...)" oninput="saveKey(this.value)" style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-lg pl-2.5 pr-8 py-1.5 text-xs focus:outline-none">
       <button type="button" onclick="toggleKey()" class="absolute right-2 opacity-75 hover:opacity-100 text-sky-400"><svg id="eyeOpen" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7s-8.27-2.94-9.54-7z"/></svg><svg id="eyeClose" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.88 18.83A10 10 0 0112 19c-4.48 0-8.27-2.94-9.54-7a10 10 0 011.56-3.03m5.86.91a3 3 0 114.24 4.24M9.88 9.88l4.24 4.24M3 3l18 18"/></svg></button>
     </div>
   </div>
@@ -65,6 +65,7 @@ body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cy
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import{getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 let db;try{db=getFirestore(initializeApp({apiKey:"AIzaSyBX585x2qd44Iusn3Fr1uFpSbARpy8GI90",authDomain:"gamebot-27788.firebaseapp.com",projectId:"gamebot-27788",storageBucket:"gamebot-27788.firebasestorage.app",messagingSenderId:"946391404152",appId:"1:946391404152:web:2897830dac645a632f678d",measurementId:"G-XPVRYNM7TN"}))}catch{}
+const DEFAULT_GEMINI_KEY="";
 const $=id=>document.getElementById(id),sv=(c,d)=>`<svg class="${c}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
 const I={
   all:sv('w-3.5 h-3.5 text-violet-400','M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z'),
@@ -80,7 +81,7 @@ const I={
   spin:'<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>'
 };
 const L={all:'ทั้งหมด',general:'ถามตอบเกม',recommend:'แนะนำเกม',spec:'จัดสเปกคอม',troubleshoot:'แก้ปัญหาเกม'},M_K=['general','recommend','spec','troubleshoot'];
-const MODELS=['meta-llama/llama-4-scout-17b-16e-instruct','qwen/qwen3-32b','openai/gpt-oss-120b','llama-3.3-70b-versatile','llama-3.1-8b-instant'];
+const MODELS=['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash'];
 const MODES={general:'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบเป็นภาษาไทยกระชับ ชัดเจน เป็นกันเอง ใช้ Markdown ให้อ่านง่าย',recommend:'คุณคือ GameBot ผู้เชี่ยวชาญแนะนำเกม ตอบภาษาไทย แนะนำเป็นข้อๆ พร้อมแนวเกม จุดเด่น สเปก และแพลตฟอร์ม',spec:'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอม ตอบภาษาไทย แนะนำ CPU GPU RAM Storage PSU เป็นตาราง พร้อมงบและ FPS',troubleshoot:'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบภาษาไทย วิเคราะห์สาเหตุและบอกวิธีแก้เป็นขั้นตอน'};
 const okC=c=>c&&Array.isArray(c.messages)&&c.messages.some(m=>m.role==='user')&&c.messages.some(m=>m.role==='bot'&&m.text&&m.text!=='*กำลังประมวลผล...*');
 let mode='general',filter='all',activeId='temp_new',draftChat=null,att=null,sideOpen=true,drag=false;
@@ -103,7 +104,11 @@ window.toggleSearch=()=>{$('searchWrap').classList.toggle('hidden');if(!$('searc
 $('resizer').onmousedown=()=>{drag=true;document.body.style.userSelect='none'};
 onmousemove=e=>{if(drag)$('sidebar').style.width=Math.min(460,Math.max(210,e.clientX))+'px'};onmouseup=()=>{drag=false;document.body.style.userSelect=''};
 window.toggleTheme=()=>{const l=document.body.classList.toggle('light');localStorage.setItem('gb_theme',l?'l':'d');$('sunIcon').classList.toggle('hidden',l);$('moonIcon').classList.toggle('hidden',!l)};
-window.saveKey=v=>{const k=v.trim();if(!k){localStorage.removeItem('groq_apikey');setSt('ไม่พร้อมใช้งาน','text-amber-500','bg-amber-500')}else{localStorage.setItem('groq_apikey',k);k.startsWith('gsk_')?setSt('พร้อมใช้งาน','neon-t','bg-green-500'):setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500')}};
+window.saveKey=v=>{
+  const k=v.trim();
+  if(!k){localStorage.removeItem('gemini_apikey');setSt('ไม่พร้อมใช้งาน','text-amber-500','bg-amber-500')}
+  else{localStorage.setItem('gemini_apikey',k);setSt('พร้อมใช้งาน','neon-t','bg-green-500')}
+};
 window.toggleKey=()=>{const i=$('keyInp');i.type=i.type==='password'?'text':'password';$('eyeOpen').classList.toggle('hidden');$('eyeClose').classList.toggle('hidden')};
 window.handleFile=f=>{
   if(!f)return;const r=new FileReader(),img=f.type.startsWith('image/'),sz=(f.size/1024).toFixed(1)+' KB';
@@ -138,14 +143,47 @@ window.send=async()=>{
   catch(e){c.messages[c.messages.length-1].text=`**Error:** ${e.message}`}finally{renderMsgs();btn.disabled=false;btn.innerHTML=I.send}
 };
 async function askAI(hist){
-  const key=($('keyInp').value||localStorage.getItem('groq_apikey')||'').trim();if(!key)return'กรุณาใส่ **Groq API Key** (`gsk_...`) ที่มุมซ้ายล่างก่อนใช้งานครับ';
-  const msgs=[{role:'system',content:MODES[mode]},...hist.map(m=>({role:m.role==='user'?'user':'assistant',content:m.fileText?`${m.text}\n\n[ไฟล์แนบ: ${m.fileName}]\n${m.fileText}`:m.image?`${m.text||'ช่วยดูรูปภาพนี้ให้หน่อย'} (แนบรูปภาพ)`:m.text}))];
+  const key=($('keyInp').value||localStorage.getItem('gemini_apikey')||DEFAULT_GEMINI_KEY).trim();
+  if(!key)return'กรุณาใส่ **Gemini API Key** ที่มุมซ้ายล่างก่อนใช้งานครับ';
+  const contents=hist.map(m=>{
+    const parts=[];
+    const txt=m.fileText?`${m.text}\n\n[ไฟล์แนบ: ${m.fileName}]\n${m.fileText}`:(m.text||(m.image?'ช่วยดูรูปภาพนี้ให้หน่อย':''));
+    if(txt)parts.push({text:txt});
+    if(m.image){
+      const match=m.image.match(/^data:(.*?);base64,(.*)$/);
+      if(match)parts.push({inlineData:{mimeType:match[1],data:match[2]}});
+    }
+    return{role:m.role==='user'?'user':'model',parts};
+  });
   let err='';
-  for(const m of MODELS)try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model:m,messages:msgs,temperature:.7,max_tokens:2048})}),d=await r.json();if(r.ok&&d.choices?.[0]?.message?.content){$('aiLbl').textContent=m.split('/').pop();setSt('พร้อมใช้งาน','neon-t','bg-green-500');return d.choices[0].message.content}err=d.error?.message||`HTTP ${r.status}`}catch(e){err=e.message}
-  setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500');return`**เชื่อมต่อไม่สำเร็จ:** ${err}`;
+  for(const m of MODELS){
+    try{
+      const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+      const r=await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:MODES[mode]}]},
+          contents,
+          generationConfig:{temperature:0.7,maxOutputTokens:2048}
+        })
+      });
+      const d=await r.json();
+      const out=d.candidates?.[0]?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
+      if(r.ok&&out){
+        $('aiLbl').textContent=m;
+        setSt('พร้อมใช้งาน','neon-t','bg-green-500');
+        return out;
+      }
+      err=d.error?.message||`HTTP ${r.status}`;
+    }catch(e){err=e.message}
+  }
+  setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500');
+  return`**เชื่อมต่อไม่สำเร็จ:** ${err}\n\n*(หากขึ้น Invalid API key กรุณาใช้ Key จาก Google AI Studio ที่ขึ้นต้นด้วย \`AIza...\`)*`;
 }
 if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('sunIcon').classList.add('hidden');$('moonIcon').classList.remove('hidden')}
-const sk=localStorage.getItem('groq_apikey');if(sk){$('keyInp').value=sk;saveKey(sk)}
+const sk=localStorage.getItem('gemini_apikey')||DEFAULT_GEMINI_KEY;
+if(sk){$('keyInp').value=sk;saveKey(sk)}
 renderHist();renderMsgs();
 if(db)onSnapshot(query(collection(db,"gamebot_chats"),orderBy("updatedAt","desc")),s=>{const a=[];s.forEach(d=>{const x=d.data();if(!delIds.has(x.id)&&okC(x))a.push(x)});chats=a;saveL();renderHist();if(activeId!=='temp_new'&&!draftChat)renderMsgs()},()=>{});
 </script>
