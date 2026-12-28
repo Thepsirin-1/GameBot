@@ -9,12 +9,9 @@
 <style>
 :root{--bg:#0a0a0f;--side:#11111a;--panel:#0e0e16;--card:#13131d;--inp:#14141f;--txt:#e2e8f0;--sub:#94a3b8;--brd:#27272a;--acc:#39FF14;--acc-bg:rgba(57,255,20,.15);--hov:rgba(255,255,255,.08)}
 .light{--bg:#f4f4f5;--side:#fff;--panel:#f8fafc;--card:#fff;--inp:#fff;--txt:#18181b;--sub:#64748b;--brd:#e4e4e7;--acc:#16a34a;--acc-bg:rgba(22,163,74,.12);--hov:rgba(0,0,0,.06)}
-html{font-size:16px}
 body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cyber{font-family:Orbitron,sans-serif}.neon-t{color:var(--acc)}.neon-b{background:var(--acc);color:#050508}.light .neon-b{color:#fff}
-.icon-btn{transition:background-color .18s ease,transform .12s ease,box-shadow .18s ease}.icon-btn:hover{background-color:var(--hov);box-shadow:0 0 0 1px rgba(255,255,255,.04)}.light .icon-btn:hover{box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.pill-hover{transition:background-color .18s ease,box-shadow .18s ease}.pill-hover:hover{background-color:var(--hov)}
-.md table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}.md th,.md td{border:1px solid var(--brd);padding:6px 10px;text-align:left}.md th{background:var(--acc-bg);color:var(--acc)}
-.md ul,.md ol{padding-left:1.3rem;margin:6px 0}.md ul{list-style:disc}.md ol{list-style:decimal}.md code{background:var(--brd);color:var(--acc);padding:2px 5px;border-radius:4px;font-size:.88em}.md pre{background:#09090b;color:#e2e8f0;padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0}
+.icon-btn,.pill-hover{transition:.18s ease}.icon-btn:hover{background:var(--hov);box-shadow:0 0 0 1px #ffffff0a}.light .icon-btn:hover{box-shadow:0 1px 4px #00000014}.pill-hover:hover{background:var(--hov)}
+.md table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}.md th,.md td{border:1px solid var(--brd);padding:6px 10px;text-align:left}.md th{background:var(--acc-bg);color:var(--acc)}.md ul,.md ol{padding-left:1.3rem;margin:6px 0}.md ul{list-style:disc}.md ol{list-style:decimal}.md code{background:var(--brd);color:var(--acc);padding:2px 5px;border-radius:4px;font-size:.88em}.md pre{background:#09090b;color:#e2e8f0;padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}.dd-menu{background:var(--card);border:1px solid var(--brd);box-shadow:0 10px 28px #0005}.dd-item:hover{background:var(--acc-bg);color:var(--acc)}.drag-over{border-color:var(--acc)!important;background:var(--acc-bg)!important}
 </style>
 </head>
@@ -30,14 +27,11 @@ body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cy
   </div>
   <div id="searchWrap" class="hidden px-3.5 pt-2.5"><input id="searchInput" oninput="renderHist()" placeholder="ค้นหาประวัติแชท..." style="background:var(--inp);border-color:var(--brd);color:var(--txt)" class="w-full border rounded-xl px-3 py-2 text-sm focus:outline-none"></div>
   <div class="p-3.5 pb-2.5"><button onclick="newChat()" class="w-full py-2.5 rounded-xl neon-b font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-110 hover:shadow-md transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>แชทใหม่</button></div>
-  <div class="px-3.5 py-2 flex items-center justify-between text-xs" style="color:var(--sub)">
-    <span class="font-medium whitespace-nowrap text-sm">ประวัติการแชท</span>
+  <div class="px-3.5 py-2 flex items-center justify-between" style="color:var(--sub)">
+    <span class="font-medium text-sm">ประวัติการแชท</span>
     <div class="relative">
-      <button type="button" onclick="toggleDD('filterMenu','filterBtnIcon',event)" title="กรองตามโหมด" class="icon-btn p-2 rounded-full flex items-center gap-1.5" style="color:var(--txt)">
-        <svg id="filterBtnIcon" class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-        <span id="filterDot" class="hidden w-1.5 h-1.5 rounded-full bg-green-500"></span>
-      </button>
-      <div id="filterMenu" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl py-1.5 z-40 dd-menu text-sm"></div>
+      <button type="button" onclick="toggleDD('filterMenu','',event)" title="กรองตามโหมด" class="icon-btn p-2 rounded-full flex items-center gap-1.5" style="color:var(--txt)"><svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg><span id="filterDot" class="hidden w-1.5 h-1.5 rounded-full bg-green-500"></span></button>
+      <div id="filterMenu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl py-1.5 z-40 dd-menu text-sm"></div>
     </div>
   </div>
   <div id="histList" class="flex-1 overflow-y-auto px-3 py-1 space-y-1"></div>
@@ -57,13 +51,13 @@ body{font-family:Kanit,sans-serif;background:var(--bg);color:var(--txt)}.font-cy
     <div id="dropZone" class="max-w-4xl mx-auto flex items-center gap-2.5 p-2.5 rounded-2xl border shadow-sm transition" style="background:var(--inp);border-color:var(--brd)">
       <div class="relative shrink-0 flex items-center">
         <button type="button" onclick="toggleDD('attachMenu','plusIcon',event)" title="เพิ่มไฟล์หรือรูปภาพ" class="icon-btn w-9 h-9 rounded-full text-emerald-500 flex items-center justify-center"><svg id="plusIcon" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></button>
-        <div id="attachMenu" class="hidden absolute left-0 bottom-full mb-2 w-44 rounded-xl py-1.5 z-40 dd-menu text-sm">
+        <div id="attachMenu" class="hidden absolute left-0 bottom-full mb-2 w-48 rounded-xl py-1.5 z-40 dd-menu text-sm">
           <button type="button" onclick="pickFile('img')" class="dd-item w-full flex items-center gap-2.5 px-3.5 py-2 text-left transition"><svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.59-4.59a2 2 0 012.82 0L16 16m-2-2l1.59-1.59a2 2 0 012.82 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><span>เพิ่มรูปภาพ</span></button>
           <button type="button" onclick="pickFile('doc')" class="dd-item w-full flex items-center gap-2.5 px-3.5 py-2 text-left transition"><svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 002-2V9.41a1 1 0 00-.29-.7l-5.42-5.42A1 1 0 0012.59 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg><span>เพิ่มไฟล์</span></button>
         </div>
       </div>
       <input type="file" id="imgInp" accept="image/*" class="hidden" onchange="handleFile(this.files[0])"><input type="file" id="docInp" accept=".txt,.md,.json,.csv,.log,.pdf,.html,.js,.css,.py" class="hidden" onchange="handleFile(this.files[0])">
-      <input id="uInp" placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..." onkeydown="if(event.key==='Enter'){event.preventDefault();send()}" class="flex-1 bg-transparent px-1 py-2 text-[15px] focus:outline-none min-w-0">
+      <input id="uInp" placeholder="พิมพ์คำถามเกี่ยวกับเกม สเปกคอม หรือปัญหา Error..." onkeydown="if(event.key==='Enter'){event.preventDefault();send()}" class="flex-1 bg-transparent py-2 text-[15px] focus:outline-none min-w-0">
       <div class="relative shrink-0">
         <button type="button" onclick="toggleDD('modeMenu','modeArr',event)" style="background:var(--card);border-color:var(--brd);color:var(--txt)" class="pill-hover border rounded-xl px-3.5 py-2 text-sm flex items-center justify-between gap-2 min-w-[148px] transition">
           <span class="flex items-center gap-2"><span id="modeIcon" class="flex items-center"></span><span id="modeLbl">ถามตอบเกม</span></span>
@@ -88,27 +82,24 @@ const I={
   troubleshoot:sv('w-4 h-4 text-orange-400','M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z'),
   chat:sv('w-4 h-4 shrink-0 text-emerald-500','M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.42-4.03 8-9 8a9.86 9.86 0 01-4.26-.95L3 20l1.4-3.72A9 9 0 013 12c0-4.42 4.03-8 9-8s9 3.58 9 8z'),
   trash:sv('w-4 h-4 text-rose-500','M19 7l-.87 12.14A2 2 0 0116.14 21H7.86a2 2 0 01-2-1.86L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'),
-  copy:sv('w-3.5 h-3.5 text-sky-400','M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3'),
+  copy:sv('w-4 h-4','M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'),
+  check:sv('w-4 h-4 text-emerald-500','M5 13l4 4L19 7'),
   link:sv('w-3.5 h-3.5 shrink-0','M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'),
   file:sv('w-5 h-5 text-sky-400','M7 21h10a2 2 0 002-2V9.41a1 1 0 00-.29-.7l-5.42-5.42A1 1 0 0012.59 3H7a2 2 0 00-2 2v14a2 2 0 002 2z'),
   send:'<svg class="w-4 h-4 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a1 1 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>',
   spin:'<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>'
 };
 const L={all:'ทั้งหมด',general:'ถามตอบเกม',recommend:'แนะนำเกม',spec:'จัดสเปกคอม',troubleshoot:'แก้ปัญหาเกม'},M_K=['general','recommend','spec','troubleshoot'];
-const MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
+const MODELS=['gemini-2.5-flash','gemini-2.0-flash'];
 const MODES={general:'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบเป็นภาษาไทยกระชับ ชัดเจน เป็นกันเอง ใช้ Markdown ให้อ่านง่าย และใช้ Google Search ค้นหาข้อมูลล่าสุดเสมอเมื่อเป็นเรื่องอีเวนต์ แพตช์ หรือข่าวเกม',recommend:'คุณคือ GameBot ผู้เชี่ยวชาญแนะนำเกม ตอบภาษาไทย แนะนำเป็นข้อๆ พร้อมแนวเกม จุดเด่น สเปก และแพลตฟอร์ม',spec:'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอม ตอบภาษาไทย แนะนำ CPU GPU RAM Storage PSU เป็นตาราง พร้อมงบและ FPS',troubleshoot:'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบภาษาไทย วิเคราะห์สาเหตุและบอกวิธีแก้เป็นขั้นตอน'};
-const okC=c=>c&&Array.isArray(c.messages)&&c.messages.some(m=>m.role==='user')&&c.messages.some(m=>m.role==='bot'&&m.text&&m.text!=='*กำลังประมวลผล...*');
+const okC=c=>c&&Array.isArray(c.messages)&&c.messages.some(m=>m.role==='user')&&c.messages.some(m=>m.role==='bot'&&m.text&&m.text!=='*กำลังค้นหาและประมวลผล...*');
 let mode='general',filter='all',activeId='temp_new',draftChat=null,att=null,sideOpen=true;
-let delIds=new Set(JSON.parse(localStorage.getItem('gb_del')||'[]'));
-let chats=JSON.parse(localStorage.getItem('gb_chats')||'[]').filter(c=>!delIds.has(c.id)&&okC(c));
+let delIds=new Set(JSON.parse(localStorage.getItem('gb_del')||'[]')),chats=JSON.parse(localStorage.getItem('gb_chats')||'[]').filter(c=>!delIds.has(c.id)&&okC(c));
 const saveL=()=>{localStorage.setItem('gb_chats',JSON.stringify(chats.filter(okC)));localStorage.setItem('gb_del',JSON.stringify([...delIds]))};
 const setSt=(t,c,d)=>{$('apiStat').textContent=t;$('apiStat').className=c;$('apiDot').className=`w-2 h-2 rounded-full ${d}`};
 $('sendBtn').innerHTML=I.send;
-const renderMenus=()=>{
-  $('filterMenu').innerHTML=['all',...M_K].map(k=>`<button type="button" onclick="setFilter('${k}')" class="dd-item w-full flex items-center justify-between px-3 py-2 text-left transition ${filter===k?'neon-t font-medium':''}"><span class="flex items-center gap-2.5">${I[k]}${L[k]}</span>${filter===k?'<span class="text-xs">✓</span>':''}</button>`).join('');
-  $('modeMenu').innerHTML=M_K.map(k=>`<button type="button" onclick="selectMode('${k}')" class="dd-item w-full flex items-center gap-2.5 px-3.5 py-2 text-left transition ${mode===k?'neon-t font-medium':''}">${I[k]}${L[k]}</button>`).join('');
-};
-const uiM=()=>{$('modeLbl').textContent=L[mode];$('modeIcon').innerHTML=I[mode];$('filterDot').classList.toggle('hidden',filter==='all');renderMenus()};uiM();
+const ddItem=(fn,k,act)=>`<button type="button" onclick="${fn}('${k}')" class="dd-item w-full flex items-center justify-between px-3.5 py-2 text-left transition ${act?'neon-t font-medium':''}"><span class="flex items-center gap-2.5">${I[k]}${L[k]}</span>${act?'<span class="text-xs">✓</span>':''}</button>`;
+const uiM=()=>{$('modeLbl').textContent=L[mode];$('modeIcon').innerHTML=I[mode];$('filterDot').classList.toggle('hidden',filter==='all');$('filterMenu').innerHTML=['all',...M_K].map(k=>ddItem('setFilter',k,filter===k)).join('');$('modeMenu').innerHTML=M_K.map(k=>ddItem('selectMode',k,mode===k)).join('')};uiM();
 const closeDD=()=>{['filterMenu','modeMenu','attachMenu'].forEach(i=>$(i).classList.add('hidden'));$('modeArr').classList.remove('rotate-180');$('plusIcon').classList.remove('rotate-45')};
 window.toggleDD=(m,a,e)=>{e.stopPropagation();const o=$(m).classList.contains('hidden');closeDD();if(o){$(m).classList.remove('hidden');if(a==='plusIcon')$(a).classList.add('rotate-45');else if(a==='modeArr')$(a).classList.add('rotate-180')}};
 document.onclick=closeDD;
@@ -118,11 +109,7 @@ window.pickFile=t=>{closeDD();$(t==='img'?'imgInp':'docInp').click()};
 window.toggleSide=()=>{const s=$('sidebar'),o=$('openSideBtn');if(innerWidth<768){s.classList.toggle('-translate-x-full');o.classList.toggle('hidden',!s.classList.contains('-translate-x-full'))}else{sideOpen=!sideOpen;s.classList.toggle('hidden',!sideOpen);o.classList.toggle('hidden',sideOpen)}};
 window.toggleSearch=()=>{$('searchWrap').classList.toggle('hidden');if(!$('searchWrap').classList.contains('hidden'))$('searchInput').focus()};
 window.toggleTheme=()=>{const l=document.body.classList.toggle('light');localStorage.setItem('gb_theme',l?'l':'d');$('sunIcon').classList.toggle('hidden',l);$('moonIcon').classList.toggle('hidden',!l)};
-window.saveKey=v=>{
-  const k=v.trim();
-  if(!k){localStorage.removeItem('gemini_apikey');setSt('ไม่พร้อมใช้งาน','text-amber-500','bg-amber-500')}
-  else{localStorage.setItem('gemini_apikey',k);setSt('พร้อมใช้งาน','neon-t','bg-green-500')}
-};
+window.saveKey=v=>{const k=v.trim();k?(localStorage.setItem('gemini_apikey',k),setSt('พร้อมใช้งาน','neon-t','bg-green-500')):(localStorage.removeItem('gemini_apikey'),setSt('ไม่พร้อมใช้งาน','text-amber-500','bg-amber-500'))};
 window.toggleKey=()=>{const i=$('keyInp');i.type=i.type==='password'?'text':'password';$('eyeOpen').classList.toggle('hidden');$('eyeClose').classList.toggle('hidden')};
 window.handleFile=f=>{
   if(!f)return;const r=new FileReader(),img=f.type.startsWith('image/'),sz=(f.size/1024).toFixed(1)+' KB';
@@ -136,7 +123,7 @@ async function syncDB(c){if(!okC(c))return;saveL();if(db&&!delIds.has(c.id))try{
 window.newChat=()=>{activeId='temp_new';draftChat=null;renderHist();renderMsgs()};
 window.loadChat=id=>{activeId=id;draftChat=null;const c=chats.find(x=>x.id===id);if(c?.mode){mode=c.mode;uiM()}renderHist();renderMsgs()};
 window.delChat=async(e,id)=>{e.stopPropagation();delIds.add(id);chats=chats.filter(c=>c.id!==id);saveL();if(db)try{await deleteDoc(doc(db,"gamebot_chats",id))}catch{}activeId===id?newChat():renderHist()};
-window.copyMsg=i=>{const c=chats.find(x=>x.id===activeId)||draftChat;if(c?.messages[i])navigator.clipboard.writeText(c.messages[i].text)};
+window.copyMsg=(i,b)=>{const c=chats.find(x=>x.id===activeId)||draftChat;if(!c?.messages[i])return;navigator.clipboard.writeText(c.messages[i].text);b.innerHTML=I.check;b.title='คัดลอกแล้ว';setTimeout(()=>{b.innerHTML=I.copy;b.title='คัดลอก'},1500)};
 window.renderHist=()=>{
   const q=($('searchInput').value||'').toLowerCase();
   $('histList').innerHTML=chats.filter(c=>okC(c)&&(filter==='all'||(c.mode||'general')===filter)&&c.title.toLowerCase().includes(q)).map(c=>`<div onclick="loadChat('${c.id}')" class="pill-hover group flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-sm ${c.id===activeId?'neon-t font-medium':''}" style="${c.id===activeId?'background:var(--acc-bg)':''}"><div class="flex items-center gap-2.5 truncate pr-1">${I[c.mode||'general']||I.chat}<span class="truncate">${c.title}</span></div><button onclick="delChat(event,'${c.id}')" class="icon-btn opacity-0 group-hover:opacity-100 p-1 rounded-full shrink-0">${I.trash}</button></div>`).join('')||'<div class="text-center text-xs py-6 opacity-45">ยังไม่มีประวัติการแชท</div>';
@@ -144,7 +131,7 @@ window.renderHist=()=>{
 function renderMsgs(){
   const c=activeId==='temp_new'?draftChat:chats.find(x=>x.id===activeId),box=$('chatBox');
   if(!c?.messages?.length){box.innerHTML=`<div class="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto px-4"><img src="โลโก้ GameBot AI.jpg" alt="GameBot" class="w-48 sm:w-56 h-auto object-contain mb-4 drop-shadow-md"><h2 class="text-3xl font-bold mb-2 tracking-wide">พร้อมลุยเรื่องเกมหรือยัง?</h2><p class="text-base opacity-65 max-w-md">ผมคือ <span class="neon-t font-semibold">GameBot AI</span> ผู้ช่วยตอบคำถามเกม แนะนำเกม จัดสเปกคอม และแก้ปัญหา Error</p></div>`;return}
-  box.innerHTML=c.messages.map((m,i)=>m.role==='user'?`<div class="flex justify-end flex-col items-end gap-1.5">${m.image?`<img src="${m.image}" class="max-w-[260px] rounded-xl border mb-1" style="border-color:var(--acc)">`:''}${m.fileName?`<div class="text-xs px-3 py-1.5 rounded-xl border flex items-center gap-2 opacity-85" style="border-color:var(--brd);background:var(--card)">${I.file}<span>${m.fileName}</span></div>`:''}${m.text?`<div class="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tr-sm text-[15px]" style="background:var(--acc-bg);border:1px solid var(--acc)">${m.text}</div>`:''}</div>`:`<div class="flex gap-3.5 max-w-3xl"><img src="โลโก้ GameBot AI.jpg" class="w-9 h-9 rounded-xl object-contain shrink-0 border p-0.5" style="border-color:var(--brd);background:var(--card)"><div class="flex-1 px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] border" style="background:var(--card);border-color:var(--brd)"><div class="md leading-relaxed">${marked.parse(m.text)}</div>${m.sources?.length?`<div class="mt-3 pt-2.5 border-t flex flex-wrap gap-2" style="border-color:var(--brd)"><span class="text-xs opacity-60 w-full">แหล่งข้อมูล:</span>${m.sources.map(s=>`<a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="pill-hover text-xs px-2.5 py-1 rounded-full border flex items-center gap-1.5 neon-t truncate max-w-[240px]" style="border-color:var(--brd);background:var(--inp)">${I.link}<span class="truncate">${s.title||s.uri}</span></a>`).join('')}</div>`:''}<button onclick="copyMsg(${i})" class="icon-btn mt-2.5 px-2.5 py-1 rounded-full text-xs opacity-75 hover:opacity-100 flex items-center gap-1.5">${I.copy}<span>คัดลอก</span></button></div></div>`).join('');
+  box.innerHTML=c.messages.map((m,i)=>m.role==='user'?`<div class="flex justify-end flex-col items-end gap-1.5">${m.image?`<img src="${m.image}" class="max-w-[260px] rounded-xl border mb-1" style="border-color:var(--acc)">`:''}${m.fileName?`<div class="text-xs px-3 py-1.5 rounded-xl border flex items-center gap-2 opacity-85" style="border-color:var(--brd);background:var(--card)">${I.file}<span>${m.fileName}</span></div>`:''}${m.text?`<div class="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tr-sm text-[15px]" style="background:var(--acc-bg);border:1px solid var(--acc)">${m.text}</div>`:''}</div>`:`<div class="flex gap-3.5 max-w-3xl"><img src="โลโก้ GameBot AI.jpg" class="w-9 h-9 rounded-xl object-contain shrink-0 border p-0.5" style="border-color:var(--brd);background:var(--card)"><div class="flex-1 min-w-0"><div class="px-5 py-3.5 rounded-2xl rounded-tl-sm text-[15px] border" style="background:var(--card);border-color:var(--brd)"><div class="md leading-relaxed">${marked.parse(m.text)}</div>${m.sources?.length?`<div class="mt-3 pt-2.5 border-t flex flex-wrap gap-2" style="border-color:var(--brd)"><span class="text-xs opacity-60 w-full">แหล่งข้อมูล:</span>${m.sources.map(s=>`<a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="pill-hover text-xs px-2.5 py-1 rounded-full border flex items-center gap-1.5 neon-t truncate max-w-[240px]" style="border-color:var(--brd);background:var(--inp)">${I.link}<span class="truncate">${s.title||s.uri}</span></a>`).join('')}</div>`:''}</div><div class="flex items-center gap-1 mt-1.5 px-1"><button onclick="copyMsg(${i},this)" title="คัดลอก" class="icon-btn p-1.5 rounded-full opacity-60 hover:opacity-100" style="color:var(--txt)">${I.copy}</button></div></div></div>`).join('');
   box.scrollTop=box.scrollHeight;
 }
 window.send=async()=>{
@@ -154,60 +141,40 @@ window.send=async()=>{
   c.updatedAt=Date.now();c.messages.push({role:'user',text,image:att?.type==='image'?att.data:null,fileName:att?.type==='file'?att.name:null,fileText:att?.type==='file'?att.text:null});
   inp.value='';clearAtt();const btn=$('sendBtn');btn.disabled=true;btn.innerHTML=I.spin;c.messages.push({role:'bot',text:'*กำลังค้นหาและประมวลผล...*',sources:[]});renderMsgs();
   try{
-    const res=await askAI(c.messages.slice(0,-1));
-    c.messages[c.messages.length-1].text=res.text;
-    c.messages[c.messages.length-1].sources=res.sources;
+    const res=await askAI(c.messages.slice(0,-1));c.messages[c.messages.length-1]={role:'bot',text:res.text,sources:res.sources};
     if(okC(c)){if(!chats.find(x=>x.id===c.id))chats.unshift(c);activeId=c.id;draftChat=null;renderHist();await syncDB(c)}
-  }
-  catch(e){c.messages[c.messages.length-1].text=`**Error:** ${e.message}`}finally{renderMsgs();btn.disabled=false;btn.innerHTML=I.send}
+  }catch(e){c.messages[c.messages.length-1].text=`**Error:** ${e.message}`}finally{renderMsgs();btn.disabled=false;btn.innerHTML=I.send}
 };
 async function askAI(hist){
   const key=($('keyInp').value||localStorage.getItem('gemini_apikey')||'').trim();
   if(!key)return{text:'กรุณาใส่ **Gemini API Key** (`AIza...`) ที่มุมซ้ายล่างก่อนใช้งานครับ',sources:[]};
   const today=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const contents=hist.map(m=>{
-    const parts=[];
-    const txt=m.fileText?`${m.text}\n\n[ไฟล์แนบ: ${m.fileName}]\n${m.fileText}`:(m.text||(m.image?'ช่วยดูรูปภาพนี้ให้หน่อย':''));
+    const parts=[],txt=m.fileText?`${m.text}\n\n[ไฟล์แนบ: ${m.fileName}]\n${m.fileText}`:(m.text||(m.image?'ช่วยดูรูปภาพนี้ให้หน่อย':''));
     if(txt)parts.push({text:txt});
-    if(m.image){
-      const match=m.image.match(/^data:(.*?);base64,(.*)$/);
-      if(match)parts.push({inlineData:{mimeType:match[1],data:match[2]}});
-    }
+    if(m.image){const x=m.image.match(/^data:(.*?);base64,(.*)$/);if(x)parts.push({inlineData:{mimeType:x[1],data:x[2]}})}
     return{role:m.role==='user'?'user':'model',parts};
   });
   let err='';
-  for(const m of MODELS){
-    for(const useSearch of [true, false]){
-      try{
-        const url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-        const body={
-          systemInstruction:{parts:[{text:`${MODES[mode]}\nวันที่ปัจจุบันคือ ${today}`}]},
-          contents,
-          generationConfig:{temperature:0.7,maxOutputTokens:2048}
-        };
-        if(useSearch)body.tools=[{googleSearch:{}}];
-        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-        const d=await r.json();
-        const cand=d.candidates?.[0];
-        const out=cand?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
-        if(r.ok&&out){
-          const chunks=cand?.groundingMetadata?.groundingChunks||[];
-          const sources=chunks.filter(ch=>ch.web?.uri).map(ch=>({title:ch.web.title,uri:ch.web.uri}));
-          const uniq=sources.filter((s,i,a)=>a.findIndex(x=>x.uri===s.uri)===i);
-          $('aiLbl').textContent=useSearch?`${m} (Search)`:m;
-          setSt('พร้อมใช้งาน','neon-t','bg-green-500');
-          return{text:out,sources:uniq};
-        }
-        err=d.error?.message||`HTTP ${r.status}`;
-      }catch(e){err=e.message}
-    }
+  for(const m of MODELS)for(const useSearch of[true,false]){
+    try{
+      const body={systemInstruction:{parts:[{text:`${MODES[mode]}\nวันที่ปัจจุบันคือ ${today}`}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}};
+      if(useSearch)body.tools=[{googleSearch:{}}];
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const d=await r.json(),cand=d.candidates?.[0],out=cand?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
+      if(r.ok&&out){
+        const srcs=(cand?.groundingMetadata?.groundingChunks||[]).filter(c=>c.web?.uri).map(c=>({title:c.web.title,uri:c.web.uri})).filter((s,i,a)=>a.findIndex(x=>x.uri===s.uri)===i);
+        $('aiLbl').textContent=useSearch?`${m} (Search)`:m;setSt('พร้อมใช้งาน','neon-t','bg-green-500');
+        return{text:out,sources:srcs};
+      }
+      err=d.error?.message||`HTTP ${r.status}`;
+    }catch(e){err=e.message}
   }
   setSt('API หรือ Key ไม่ถูกต้อง','text-red-500','bg-red-500');
   return{text:`**เชื่อมต่อไม่สำเร็จ:** ${err}`,sources:[]};
 }
 if(localStorage.getItem('gb_theme')==='l'){document.body.classList.add('light');$('sunIcon').classList.add('hidden');$('moonIcon').classList.remove('hidden')}
-const sk=localStorage.getItem('gemini_apikey')||'';
-if(sk){$('keyInp').value=sk;saveKey(sk)}
+const sk=localStorage.getItem('gemini_apikey')||'';if(sk){$('keyInp').value=sk;saveKey(sk)}
 renderHist();renderMsgs();
 if(db)onSnapshot(query(collection(db,"gamebot_chats"),orderBy("updatedAt","desc")),s=>{const a=[];s.forEach(d=>{const x=d.data();if(!delIds.has(x.id)&&okC(x))a.push(x)});chats=a;saveL();renderHist();if(activeId!=='temp_new'&&!draftChat)renderMsgs()},()=>{});
 </script>
