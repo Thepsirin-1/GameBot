@@ -90,7 +90,7 @@ const I={
   spin:'<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>'
 };
 const L={all:'ทั้งหมด',general:'ถามตอบเกม',recommend:'แนะนำเกม',spec:'จัดสเปกคอม',troubleshoot:'แก้ปัญหาเกม'},M_K=['general','recommend','spec','troubleshoot'];
-const MODELS=['gemini-2.5-flash','gemini-2.0-flash'];
+const MODELS=['gemini-3.8-flash','gemini-4-hydrogen','gemini-3.5-flash-lite'];
 const MODES={general:'คุณคือ GameBot ผู้ช่วยเกมเมอร์ชาวไทย ตอบเป็นภาษาไทยกระชับ ชัดเจน เป็นกันเอง ใช้ Markdown ให้อ่านง่าย และใช้ Google Search ค้นหาข้อมูลล่าสุดเสมอเมื่อเป็นเรื่องอีเวนต์ แพตช์ หรือข่าวเกม',recommend:'คุณคือ GameBot ผู้เชี่ยวชาญแนะนำเกม ตอบภาษาไทย แนะนำเป็นข้อๆ พร้อมแนวเกม จุดเด่น สเปก และแพลตฟอร์ม',spec:'คุณคือ GameBot ผู้เชี่ยวชาญจัดสเปกคอม ตอบภาษาไทย แนะนำ CPU GPU RAM Storage PSU เป็นตาราง พร้อมงบและ FPS',troubleshoot:'คุณคือ GameBot ช่างเทคนิคแก้ปัญหาเกม ตอบภาษาไทย วิเคราะห์สาเหตุและบอกวิธีแก้เป็นขั้นตอน'};
 const okC=c=>c&&Array.isArray(c.messages)&&c.messages.some(m=>m.role==='user')&&c.messages.some(m=>m.role==='bot'&&m.text&&m.text!=='*กำลังค้นหาและประมวลผล...*');
 let mode='general',filter='all',activeId='temp_new',draftChat=null,att=null,sideOpen=true;
